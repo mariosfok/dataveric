@@ -10,6 +10,7 @@ from .core import (
     parse_datetime,
     to_json_safe,
     validate_column,
+    validate_columns,
     validate_dataframe,
 )
 
