@@ -38,12 +38,19 @@ def _call_json(server, tool_name: str, arguments: dict) -> dict:
     return json.loads(result.content[0].text)
 
 
-def test_tool_discovery_exposes_initial_three_tools():
+def test_tool_discovery_exposes_all_six_tools():
     server = _make_server((BENCHMARKS_DIR,))
     tools = asyncio.run(server.list_tools())
 
     tool_names = {tool.name for tool in tools}
-    assert tool_names == {"profile_dataset", "assess_data_quality", "detect_pii"}
+    assert tool_names == {
+        "profile_dataset",
+        "assess_data_quality",
+        "detect_anomalies",
+        "detect_pii",
+        "query_dataset",
+        "generate_quality_report",
+    }
 
     for tool in tools:
         assert tool.description and tool.description.strip()
@@ -203,7 +210,14 @@ def test_stdio_end_to_end_handshake_and_tool_call():
 
                 tools_result = await session.list_tools()
                 names = {t.name for t in tools_result.tools}
-                assert names == {"profile_dataset", "assess_data_quality", "detect_pii"}
+                assert names == {
+                    "profile_dataset",
+                    "assess_data_quality",
+                    "detect_anomalies",
+                    "detect_pii",
+                    "query_dataset",
+                    "generate_quality_report",
+                }
 
                 call_result = await session.call_tool(
                     "profile_dataset",

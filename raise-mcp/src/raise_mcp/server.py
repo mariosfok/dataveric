@@ -1,9 +1,12 @@
 """Standalone RAISE MCP Server built on the official Python MCP SDK v2 (`MCPServer`).
 
-Phase 2 exposes the initial three core read-only tools:
+Exposes six local read-only RAISE Data Quality tools:
   - profile_dataset
   - assess_data_quality
+  - detect_anomalies
   - detect_pii
+  - query_dataset
+  - generate_quality_report
 
 All computations run locally via `raise_dq_core` with zero FastAPI, Spring Boot,
 PostgreSQL, or external LLM dependencies.
@@ -19,7 +22,11 @@ import pandas as pd
 from mcp.server.mcpserver import MCPServer
 
 from raise_dq_core.loader import DatasetLoadError, DatasetTooLargeError
-from raise_dq_core.tools import privacy, profiling, quality, temporal
+from raise_dq_core.reporting import (
+    detect_anomalies_across_columns,
+    generate_deterministic_quality_report,
+)
+from raise_dq_core.tools import privacy, profiling, quality, support, temporal
 from raise_dq_core.tools.core import to_json_safe
 
 from . import __version__
@@ -95,12 +102,15 @@ def _redact_profile_columns(
 
 
 def create_mcp_server(config: McpServerConfig) -> MCPServer:
-    """Create and configure a RAISE `MCPServer` instance with the Phase 2 tool set."""
+    """Create and configure a RAISE `MCPServer` instance with all 6 initial tools."""
     manager = DatasetManager(config)
     mcp = MCPServer(
         name="raise-data-quality",
         title="RAISE Data Quality",
-        description="Local read-only data quality, profiling, and PII detection tools from RAISE.",
+        description=(
+            "Local read-only profiling, data quality assessment, anomaly detection, "
+            "PII scanning, safe row querying, and JSON reporting tools from RAISE."
+        ),
         instructions=SERVER_INSTRUCTIONS,
         version=__version__,
     )
@@ -259,6 +269,127 @@ def create_mcp_server(config: McpServerConfig) -> MCPServer:
                     else "PII redaction is disabled."
                 ),
             }
+
+        return await _run_tool_safely(manager, file_path, _run)
+
+    @mcp.tool()
+    async def detect_anomalies(
+        file_path: str,
+        columns: list[str] | None = None,
+        methods: list[str] | None = None,
+        iqr_multiplier: float = 1.5,
+        modified_z_threshold: float = 3.5,
+        limit_per_column: int = 20,
+    ) -> dict[str, Any]:
+        """Detect statistical anomalies in numeric columns of a local CSV dataset
+        using IQR and/or Modified Z-score (MAD) methods, with statistical explanations
+        and affected 1-based row indices.
+        """
+
+        def _run(resolved_path: Path, df: pd.DataFrame) -> dict[str, Any]:
+            result = detect_anomalies_across_columns(
+                df,
+                columns=columns,
+                methods=methods,
+                iqr_multiplier=iqr_multiplier,
+                modified_z_threshold=modified_z_threshold,
+                limit_per_column=limit_per_column,
+            )
+            if "error" in result:
+                return result
+            return {
+                "dataset": {
+                    "file_name": resolved_path.name,
+                    "row_count": len(df),
+                    "column_count": len(df.columns),
+                },
+                **result,
+            }
+
+        return await _run_tool_safely(manager, file_path, _run)
+
+    @mcp.tool()
+    async def query_dataset(
+        file_path: str,
+        columns: list[str] | None = None,
+        filter_column: str | None = None,
+        condition: str | None = None,
+        value: str | float | None = None,
+        offset: int = 0,
+        limit: int = 20,
+    ) -> dict[str, Any]:
+        """Retrieve a paginated, optionally filtered slice of rows and columns from
+        a local CSV dataset (maximum 50 rows per call).
+
+        Supported conditions: is_missing, not_missing, equals, not_equals, contains,
+        greater_than, less_than, is_non_numeric. Values in PII-flagged columns are
+        masked automatically.
+        """
+
+        def _run(resolved_path: Path, df: pd.DataFrame) -> dict[str, Any]:
+            result = support.query_dataset_rows(
+                df,
+                columns=columns,
+                filter_column=filter_column,
+                condition=condition,
+                value=value,
+                offset=offset,
+                limit=limit,
+            )
+            if "error" in result:
+                return result
+
+            pii_redacted_columns: list[str] = []
+            if config.redact_pii and result.get("rows"):
+                selected_cols = result.get("selected_columns") or []
+                pii_result = privacy.detect_pii(df, columns=selected_cols, redact_examples=True)
+                pii_type_by_column: dict[str, str] = {}
+                for finding in pii_result.get("findings") or []:
+                    col_name = str(finding.get("column") or "")
+                    if col_name and col_name not in pii_type_by_column:
+                        pii_type_by_column[col_name] = str(finding.get("pii_type") or "generic")
+
+                # Mask any PII cell values before returning rows to the MCP client.
+                if pii_type_by_column:
+                    for row_entry in result["rows"]:
+                        data = row_entry.get("data")
+                        if not isinstance(data, dict):
+                            continue
+                        for col_name, pii_type in pii_type_by_column.items():
+                            if col_name in data:
+                                data[col_name] = privacy.mask_pii_value(data[col_name], pii_type)
+                    pii_redacted_columns = sorted(pii_type_by_column.keys())
+
+            return {
+                "dataset": {
+                    "file_name": resolved_path.name,
+                },
+                **result,
+                "pii_redacted_columns": pii_redacted_columns,
+            }
+
+        return await _run_tool_safely(manager, file_path, _run)
+
+    @mcp.tool()
+    async def generate_quality_report(
+        file_path: str,
+        columns: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Generate a comprehensive, deterministic JSON data quality report for a local
+        CSV dataset without sending data to any external LLM.
+
+        Includes findings across completeness, validity, uniqueness, consistency,
+        plausibility, and privacy (PII masked by default), with severity levels,
+        affected columns/rows, and actionable recommendations.
+        """
+
+        def _run(resolved_path: Path, df: pd.DataFrame) -> dict[str, Any]:
+            return generate_deterministic_quality_report(
+                df,
+                file_name=resolved_path.name,
+                columns=columns,
+                redact_pii=config.redact_pii,
+            )
 
         return await _run_tool_safely(manager, file_path, _run)
 
