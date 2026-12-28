@@ -305,6 +305,76 @@ def detect_suspicious_relationships(df: pd.DataFrame, limit: int = 15) -> dict[s
     })
 
 
+SUPPORTED_QUERY_CONDITIONS = frozenset({
+    "is_missing",
+    "not_missing",
+    "equals",
+    "not_equals",
+    "contains",
+    "greater_than",
+    "less_than",
+    "is_non_numeric",
+})
+
+
+def _build_filter_mask(
+    df: pd.DataFrame,
+    column: str,
+    condition: str,
+    value: str | float | None = None,
+) -> tuple[pd.Series | None, str | None]:
+    """Validate a filter condition and return a boolean row mask aligned with `df.index`."""
+    col_err = validate_column(df, column)
+    if col_err:
+        return None, col_err
+
+    cond = str(condition).lower().strip()
+    if cond not in SUPPORTED_QUERY_CONDITIONS:
+        return None, (
+            f"Unsupported condition '{condition}'. "
+            f"Supported: {sorted(SUPPORTED_QUERY_CONDITIONS)}"
+        )
+
+    cleaned, _, _ = extract_clean_series(df[column])
+
+    if cond == "is_missing":
+        return cleaned.isna(), None
+    if cond == "not_missing":
+        return cleaned.notna(), None
+    if cond == "is_non_numeric":
+        num_s = pd.to_numeric(cleaned, errors="coerce").astype("float64")
+        return cleaned.notna() & num_s.isna(), None
+
+    if cond in {"equals", "not_equals", "contains"}:
+        if value is None:
+            return None, f"Parameter 'value' is required for condition '{cond}'."
+        target_str = str(value).strip().lower()
+        lowered = cleaned.str.lower()
+        if cond == "equals":
+            return lowered.fillna("") == target_str, None
+        if cond == "not_equals":
+            return cleaned.notna() & (lowered != target_str), None
+        return lowered.str.contains(target_str, regex=False, na=False), None
+
+    # Numeric comparison conditions: greater_than / less_than.
+    if value is None:
+        return None, f"Parameter 'value' is required for condition '{cond}'."
+    try:
+        threshold = float(value)
+    except (TypeError, ValueError):
+        return None, f"Parameter 'value' must be numeric for condition '{cond}'."
+    num_s = pd.to_numeric(cleaned, errors="coerce").astype("float64")
+    mask = (num_s > threshold) if cond == "greater_than" else (num_s < threshold)
+    return mask, None
+
+
+def _truncate_cell(value: Any, max_chars: int) -> Any:
+    """Truncate overly long string values so row previews stay compact."""
+    if isinstance(value, str) and len(value) > max_chars:
+        return value[:max_chars] + "... [truncated]"
+    return value
+
+
 def query_rows(
     df: pd.DataFrame,
     column: str,
@@ -319,57 +389,13 @@ def query_rows(
     err = validate_dataframe(df)
     if err:
         return {"error": err}
-    col_err = validate_column(df, column)
-    if col_err:
-        return {"error": col_err}
 
-    supported_conditions = {
-        "is_missing",
-        "not_missing",
-        "equals",
-        "not_equals",
-        "contains",
-        "greater_than",
-        "less_than",
-        "is_non_numeric",
-    }
+    mask, mask_err = _build_filter_mask(df, column, condition, value)
+    if mask_err or mask is None:
+        return {"error": mask_err}
+
     cond = str(condition).lower().strip()
-    if cond not in supported_conditions:
-        return {
-            "error": f"Unsupported condition '{condition}'. Supported: {sorted(list(supported_conditions))}"
-        }
-
     safe_limit = max(1, min(int(limit), 30))
-    cleaned, _, _ = extract_clean_series(df[column])
-
-    if cond == "is_missing":
-        mask = cleaned.isna()
-    elif cond == "not_missing":
-        mask = cleaned.notna()
-    elif cond == "is_non_numeric":
-        num_s = pd.to_numeric(cleaned, errors="coerce").astype("float64")
-        mask = cleaned.notna() & num_s.isna()
-    elif cond in {"equals", "not_equals", "contains"}:
-        if value is None:
-            return {"error": f"Parameter 'value' is required for condition '{cond}'."}
-        target_str = str(value).strip().lower()
-        lowered = cleaned.str.lower()
-        if cond == "equals":
-            mask = lowered.fillna("") == target_str
-        elif cond == "not_equals":
-            mask = cleaned.notna() & (lowered != target_str)
-        else:
-            mask = lowered.str.contains(target_str, regex=False, na=False)
-    else:
-        if value is None:
-            return {"error": f"Parameter 'value' is required for condition '{cond}'."}
-        try:
-            threshold = float(value)
-        except (TypeError, ValueError):
-            return {"error": f"Parameter 'value' must be numeric for condition '{cond}'."}
-        num_s = pd.to_numeric(cleaned, errors="coerce").astype("float64")
-        mask = (num_s > threshold) if cond == "greater_than" else (num_s < threshold)
-
     matched = df[mask]
     display_cols = list(df.columns[:15])
     sample_records = []
@@ -386,4 +412,81 @@ def query_rows(
         "matching_rows_count": int(len(matched)),
         "total_rows": len(df),
         "sample_rows": sample_records,
+    })
+
+
+def query_dataset_rows(
+    df: pd.DataFrame,
+    *,
+    columns: list[str] | None = None,
+    filter_column: str | None = None,
+    condition: str | None = None,
+    value: str | float | None = None,
+    offset: int = 0,
+    limit: int = 20,
+    max_cell_chars: int = 200,
+) -> dict[str, Any]:
+    """Return a paginated, optionally filtered slice of rows without dumping the whole dataset."""
+    err = validate_dataframe(df)
+    if err:
+        return {"error": err}
+
+    # Cap default column selection so wide tables do not overwhelm LLM context windows.
+    selected_cols, col_err = validate_columns(df, columns, max_columns=25)
+    if col_err:
+        return {"error": col_err}
+
+    has_filter_col = filter_column is not None and str(filter_column).strip() != ""
+    has_condition = condition is not None and str(condition).strip() != ""
+    if has_filter_col != has_condition:
+        return {
+            "error": "Both 'filter_column' and 'condition' must be provided together when filtering."
+        }
+
+    filter_info: dict[str, Any] | None = None
+    if has_filter_col and has_condition:
+        assert filter_column is not None and condition is not None
+        mask, mask_err = _build_filter_mask(df, filter_column, condition, value)
+        if mask_err or mask is None:
+            return {"error": mask_err}
+        matched = df[mask]
+        filter_info = {
+            "column": filter_column,
+            "condition": str(condition).lower().strip(),
+            "value": value,
+        }
+    else:
+        matched = df
+
+    # Clamp pagination values so callers can never request an unbounded slice.
+    safe_offset = max(0, int(offset))
+    safe_limit = max(1, min(int(limit), 50))
+    safe_max_cell = max(20, int(max_cell_chars))
+    matching_count = int(len(matched))
+
+    page_df = matched[selected_cols].iloc[safe_offset : safe_offset + safe_limit]
+    rows: list[dict[str, Any]] = []
+    for idx, row in page_df.iterrows():
+        rows.append({
+            "row_index": int(idx),
+            "data": {
+                col: _truncate_cell(val, safe_max_cell)
+                for col, val in row.to_dict().items()
+            },
+        })
+
+    has_more = (safe_offset + len(rows)) < matching_count
+    return to_json_safe({
+        "total_rows": len(df),
+        "matching_rows_count": matching_count,
+        "offset": safe_offset,
+        "limit": safe_limit,
+        "returned_rows_count": len(rows),
+        "has_more": has_more,
+        "next_offset": (safe_offset + len(rows)) if has_more else None,
+        "selected_columns": selected_cols,
+        "total_dataset_columns": len(df.columns),
+        "columns_truncated": bool(columns is None and len(df.columns) > len(selected_cols)),
+        "filter": filter_info,
+        "rows": rows,
     })
