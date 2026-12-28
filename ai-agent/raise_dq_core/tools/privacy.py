@@ -120,11 +120,52 @@ def _extract_declared_personal_data(
     return None
 
 
+def mask_pii_value(value: Any, pii_type: str = "generic") -> str:
+    """Mask a potential PII value so pattern type is clear without exposing raw sensitive text."""
+    text = str(value).strip()
+    if not text:
+        return ""
+
+    # Email: keep first char of local part and the top-level domain (e.g. m***@***.gr)
+    if pii_type == "email" and "@" in text:
+        local, domain = text.split("@", 1)
+        tld = domain.rsplit(".", 1)[-1] if "." in domain else ""
+        first_char = local[0] if local else "*"
+        return f"{first_char}***@***.{tld}" if tld else f"{first_char}***@***"
+
+    # IPv4: keep only the first two octets (e.g. 192.168.***.***)
+    if pii_type == "ipv4":
+        parts = text.split(".")
+        if len(parts) == 4:
+            return f"{parts[0]}.{parts[1]}.***.***"
+
+    # Phone: mask middle digits, keeping optional country prefix and last 2-4 digits
+    if pii_type == "phone":
+        digits = re.sub(r"\D", "", text)
+        tail = digits[-4:] if len(digits) >= 8 else digits[-2:]
+        prefix = re.match(r"^\+\d{1,3}", text)
+        return f"{prefix.group(0)}***{tail}" if prefix else f"***{tail}"
+
+    # IBAN: keep country + check digits and last 3 characters (e.g. GR16****695)
+    if pii_type == "iban":
+        compact = text.replace(" ", "").upper()
+        if len(compact) >= 8:
+            return f"{compact[:4]}****{compact[-3:]}"
+        return "****"
+
+    # Free-text identifiers (names, addresses, IDs): keep only the first char of each word
+    tokens = text.split()
+    if not tokens:
+        return "[REDACTED]"
+    return " ".join(f"{tok[0]}***" for tok in tokens[:4])
+
+
 def detect_pii(
     df: pd.DataFrame,
     columns: list[str] | None = None,
     schema: dict[str, Any] | None = None,
     metadata: dict[str, Any] | None = None,
+    redact_examples: bool = False,
 ) -> dict[str, Any]:
     """Scan columns for potential Personally Identifiable Information (PII)
     and cross-check findings against any uploaded maDMP `personal_data` declaration.
@@ -168,6 +209,12 @@ def detect_pii(
             if not matches.empty:
                 matched_by_pattern = True
                 flagged_columns.add(col)
+                raw_examples = matches.head(5).tolist()
+                examples = (
+                    [mask_pii_value(v, pii_type) for v in raw_examples]
+                    if redact_examples
+                    else raw_examples
+                )
                 findings.append({
                     "column": col,
                     "pii_type": pii_type,
@@ -176,12 +223,18 @@ def detect_pii(
                     "percentage": round(len(matches) / len(df) * 100, 2),
                     # Cap row indices and examples to protect the LLM context window
                     "row_indices": [int(i) for i in matches.index.tolist()[:20]],
-                    "examples": matches.head(5).tolist(),
+                    "examples": examples,
                 })
 
         # Fallback: if no regex matched, check whether the column name itself indicates PII
         if not matched_by_pattern and _column_name_suggests_pii(col):
             flagged_columns.add(col)
+            raw_examples = non_empty.head(5).tolist()
+            examples = (
+                [mask_pii_value(v, "personal_identifier_column") for v in raw_examples]
+                if redact_examples
+                else raw_examples
+            )
             findings.append({
                 "column": col,
                 "pii_type": "personal_identifier_column",
@@ -189,7 +242,7 @@ def detect_pii(
                 "count": int(len(non_empty)),
                 "percentage": round(len(non_empty) / len(df) * 100, 2),
                 "row_indices": [int(i) for i in non_empty.index.tolist()[:20]],
-                "examples": non_empty.head(5).tolist(),
+                "examples": examples,
             })
 
     # Step 3: Cross-check actual PII findings against maDMP personal_data declaration
@@ -221,6 +274,8 @@ def detect_pii(
         "madmp_compliance_conflict": madmp_conflict is not None,
         **scan_meta,
     }
+    if redact_examples:
+        result["examples_redacted"] = True
     if madmp_conflict is not None:
         result["madmp_conflict"] = madmp_conflict
     return result

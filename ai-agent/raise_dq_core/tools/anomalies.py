@@ -5,7 +5,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import IsolationForest
 
 from .core import (
     build_column_scan_metadata,
@@ -193,6 +192,17 @@ def detect_multivariate_anomalies(
     medians = usable_df.median()
     imputed_df = usable_df.fillna(medians)
     iqrs = (usable_df.quantile(0.75) - usable_df.quantile(0.25)).replace(0, 1.0)
+
+    # Lazy import so lightweight installs (e.g. raise-mcp without [ml]) still start fast.
+    try:
+        from sklearn.ensemble import IsolationForest
+    except ImportError:
+        return {
+            "error": (
+                "scikit-learn is required for multivariate anomaly detection. "
+                "Install with: pip install raise-mcp[ml]"
+            )
+        }
 
     model = IsolationForest(
         contamination=safe_contam,

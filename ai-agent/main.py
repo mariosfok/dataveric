@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import csv
-import io
 import json
 import logging
 from typing import Any, Literal
@@ -15,6 +13,7 @@ from openai import OpenAIError, RateLimitError
 from pydantic import BaseModel, Field
 
 from config import settings
+from raise_dq_core.loader import DatasetLoadError, DatasetTooLargeError, load_csv_stream
 from services.assessment import run_assessment
 from services.llm_client import ask_llm
 from services.schema_suggester import suggest_schema
@@ -193,48 +192,18 @@ async def upload_dataset_file(
     if not filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV files are supported.")
 
-    # Stream directly from UploadFile's temporary file handle instead of copying
-    # the entire file into a separate `bytes` object in RAM.
-    stream = file.file
-    stream.seek(0, io.SEEK_END)
-    file_size = stream.tell()
-    if file_size == 0:
-        raise HTTPException(status_code=400, detail="Uploaded CSV file is empty.")
-
-    # Reject oversized CSV uploads before parsing them into a DataFrame in memory
+    # Stream and validate the CSV using the shared Data Quality Core loader.
     max_upload_bytes = settings.max_upload_mb * 1024 * 1024
-    if file_size > max_upload_bytes:
-        raise HTTPException(
-            status_code=413,
-            detail=f"Uploaded CSV file exceeds the {settings.max_upload_mb} MB limit.",
-        )
-
-    # Parse ONLY the header line using Python's csv.reader so quoted headers with commas
-    # (e.g. '"Last, First",Age') are handled accurately before pandas renames duplicates.
-    stream.seek(0)
-    first_line_bytes = stream.readline()
-    first_line = first_line_bytes.decode("utf-8-sig", errors="replace")
-    parsed_headers = next(csv.reader([first_line]), [])
-    if not parsed_headers:
-        raise HTTPException(status_code=400, detail="Dataset must contain columns.")
-    normalized_headers = [h.strip() for h in parsed_headers]
-    if len(set(normalized_headers)) != len(normalized_headers):
-        raise HTTPException(status_code=400, detail="Dataset contains duplicate column names.")
-
-    stream.seek(0)
     try:
-        # Read all cells as strings without auto-converting empty cells to NaN
-        # so all 20 analysis tools inspect the exact raw values.
-        df = pd.read_csv(
-            stream,
-            dtype=str,
-            keep_default_na=False,
+        df = load_csv_stream(
+            file.file,
+            max_bytes=max_upload_bytes,
+            max_mb_label=settings.max_upload_mb,
         )
-    except Exception as error:
-        raise HTTPException(status_code=400, detail=f"Could not parse CSV file: {error}") from error
-
-    if df.columns.empty:
-        raise HTTPException(status_code=400, detail="Dataset must contain columns.")
+    except DatasetTooLargeError as error:
+        raise HTTPException(status_code=413, detail=str(error)) from error
+    except DatasetLoadError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     metadata = _parse_optional_json_form(metadata_json, "metadata_json")
     schema_definition = _parse_optional_json_form(schema_definition_json, "schema_definition_json")
