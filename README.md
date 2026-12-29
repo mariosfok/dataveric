@@ -69,6 +69,18 @@ flowchart TD
 
 > For service boundaries, timeout hierarchy, and error contracts, see [`docs/ARCHITECTURE_BOUNDARIES.md`](docs/ARCHITECTURE_BOUNDARIES.md).
 
+### RAISE MCP Server (Cursor / Claude Desktop / VS Code)
+
+In addition to the web application, RAISE ships a standalone local **Model Context Protocol (MCP) server** (`raise-mcp`) that exposes 6 read-only data quality tools (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `query_dataset`, `generate_quality_report`) directly inside **Cursor**, **Claude Desktop**, and **VS Code** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
+
+```powershell
+# Local editable install from repository root
+pip install -e .
+raise-mcp --version
+```
+
+> Full installation, client configuration examples (`raise-mcp/examples/`), privacy/security controls, and troubleshooting are documented in [`docs/MCP_GUIDE.md`](docs/MCP_GUIDE.md).
+
 ---
 
 ## Key Features
@@ -188,7 +200,9 @@ Open **http://localhost:5173** in your browser.
 raise-ai-data-quality/
 ├── raise-data-quality-frontend/   # React 19 + Vite UI (Quality Inspector, AI Chat, maDMP Editor)
 ├── raise-data-quality/            # Spring Boot 4.1.1 (Java 21) API Gateway & Session Persistence
-├── ai-agent/                      # Python 3.12 FastAPI AI Agent, 20 tools & verification gate
+├── ai-agent/                      # Python 3.12 FastAPI AI Agent, shared raise_dq_core & verification gate
+├── raise-mcp/                     # Standalone local MCP Server (6 tools, STDIO, security guards & tests)
+├── pyproject.toml                 # Packaging config for `raise-mcp` (core + MCP, no web stack)
 ├── benchmarks/                    # Ground-truth datasets & automated evaluation runner
 ├── finetuning/                    # QLoRA JSONL dataset generator & training notebook (Qwen3-4B)
 ├── docs/                          # Architecture boundaries, API contracts & UI screenshots
