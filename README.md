@@ -3,7 +3,7 @@
 > Autonomous AI-powered **Data Quality Assessment**, **Interactive Data Analyst Chat**, and **FAIR / maDMP Schema Governance** — combining deterministic Python analytics with local OpenAI-compatible LLMs and a row-level verification gate.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://dataveric.vercel.app/)
-[![PyPI](https://img.shields.io/pypi/v/dataveric-mcp?label=PyPI%20dataveric-mcp&color=0b6e75)](https://pypi.org/project/dataveric-mcp/)
+[![PyPI](https://img.shields.io/pypi/v/dataveric-mcp?label=PyPI%20dataveric-mcp&color=0b6e75&cacheSeconds=3600)](https://pypi.org/project/dataveric-mcp/)
 [![CI](https://github.com/mariosfok/dataveric/actions/workflows/ci.yml/badge.svg)](https://github.com/mariosfok/dataveric/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688)
@@ -25,7 +25,7 @@
 
 To prevent LLM hallucinations, every AI-generated finding passes through a **row-level DataFrame verification gate** (`verify_findings`) that checks reported row indices and cell values against the live dataset before returning results to the user.
 
-**FAIR-by-Design & Open Science:** Modern research infrastructures (such as the European Open Science Cloud / EOSC) emphasize shifting from merely downloading raw files to sending processing algorithms directly to FAIR, processing-ready datasets. DataVeric serves as a pre-processing Data Quality Gate and maDMP governance assistant aligned with that approach.
+**FAIR-by-Design & Open Science:** Modern research infrastructures — such as the European Open Science Cloud (EOSC) and the Horizon Europe **[RAISE Suite](https://raise-suite.eu/)** — emphasize shifting from merely downloading raw files to sending processing algorithms directly to FAIR, processing-ready datasets. DataVeric serves as an independent pre-processing Data Quality Gate and maDMP governance assistant aligned with that vision *(not officially affiliated with the RAISE Suite consortium)*.
 
 ### How It Works
 
