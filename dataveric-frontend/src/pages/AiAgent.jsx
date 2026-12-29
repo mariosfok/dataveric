@@ -209,15 +209,17 @@ export default function AiAgent() {
       </header>
 
       {/* Public Academic Demo & GDPR Privacy Notice */}
-      <aside className="demo-privacy-notice" aria-label="Public demo privacy notice">
-        <span className="demo-privacy-badge">Public Academic Demo · UoM Thesis</span>
+      <aside className="demo-privacy-notice" aria-label="Public demo privacy and usage limits notice">
+        <span className="demo-privacy-badge">Public Academic Demo · Free-Tier AI Limits</span>
         <p>
-          DataVeric public demo. Please upload <strong>sample or synthetic CSVs only</strong> — do
-          not upload real personal or confidential data. Datasets are processed via cloud services
-          (Render, Neon, Groq) and automatically expire after 30 minutes of inactivity. For{' '}
-          <strong>100% local, private analysis</strong> on your own machine, connect the{' '}
-          <Link to="/mcp">DataVeric MCP Server</Link> in Cursor, Claude Desktop, VS Code, or Antigravity
-          — or self-host the full web stack with{' '}
+          <strong>DataVeric Public Demo:</strong> Hosted on free-tier cloud services (Render, Neon,
+          Groq), so the first request may take ~30–60s to wake up and{' '}
+          <strong>AI analysis / chat usage is subject to shared free-tier rate limits</strong>.
+          Please upload <strong>sample or synthetic CSVs only</strong> — do not upload real
+          personal or confidential data (sessions expire automatically after 30 minutes of
+          inactivity). For <strong>unlimited, 100% local and private analysis</strong> on your own
+          machine, connect the <Link to="/mcp">DataVeric MCP Server</Link> in Cursor, Claude
+          Desktop, VS Code, or Antigravity — or self-host the full web stack with{' '}
           <a
             href="https://github.com/mariosfok/dataveric"
             target="_blank"

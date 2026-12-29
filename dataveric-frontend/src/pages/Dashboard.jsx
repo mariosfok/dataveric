@@ -180,9 +180,10 @@ export default function Dashboard() {
             Research data you can <span className="ov-grad">actually trust.</span>
           </h1>
           <p className="ov-hero-sub">
-            <strong>DataVeric</strong> audits, validates, and explains the quality of tabular and
-            research datasets. It combines deterministic Python analytics with AI-assisted
-            investigation — and verifies every finding against the real rows before you see it.
+            <strong>DataVeric</strong> is an all-in-one platform for inspecting, validating, and
+            governing tabular datasets. Catch hidden errors, outliers, and privacy risks, generate
+            or validate maDMP schemas, and explore verified findings through an interactive AI
+            analyst — in the browser or 100% locally on your machine.
           </p>
           <div className="ov-actions">
             <Link to="/agent" className="ov-btn ov-btn--primary">
