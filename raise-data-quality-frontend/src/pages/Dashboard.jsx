@@ -42,6 +42,7 @@ const NAV = [
   { id: 'why-quality', label: 'Why quality' },
   { id: 'raise-suite', label: 'RAISE Suite' },
   { id: 'solution', label: 'Our solution' },
+  { id: 'local-mcp', label: 'Local MCP' },
   { id: 'madmp', label: 'Create a maDMP' },
   { id: 'raise-ai', label: 'RAISE AI' },
   { id: 'how-it-works', label: 'How it works' },
@@ -92,6 +93,25 @@ const OUTCOMES = [
   'Make informed decisions before downstream processing',
   'Improve readiness for FAIR-oriented workflows',
 ];
+
+// Supported clients and key highlights for the middle "Local MCP" overview section
+const MCP_CLIENTS = ['Cursor', 'Claude Desktop', 'VS Code', 'Antigravity'];
+
+const MCP_HIGHLIGHTS = [
+  '100% local CSV processing — raw datasets never leave your computer',
+  '6 read-only tools powered by the shared raise_dq_core engine',
+  'Fail-closed --allowed-dir allowlist with path traversal protection',
+  'Automatic PII masking across profiles, queries, and JSON reports',
+];
+
+const MCP_SNIPPET = `{
+  "mcpServers": {
+    "raise-data-quality": {
+      "command": "uvx",
+      "args": ["raise-mcp", "--allowed-dir", "C:/Users/You/datasets"]
+    }
+  }
+}`;
 
 export default function Dashboard() {
   const { datasets } = useDatasets();
@@ -288,11 +308,56 @@ export default function Dashboard() {
         </div>
       </OverviewSection>
 
+      {/* ---------- LOCAL MCP SERVER ---------- */}
+      <OverviewSection
+        id="local-mcp"
+        index="05"
+        kicker="[ local_mcp_server ]"
+        title="Prefer 100% local? Connect RAISE via MCP."
+        lead="Run RAISE's deterministic data quality tools directly inside your AI coding assistant or desktop client — no cloud uploads, Docker, or database required."
+      >
+        <div className="ov-split ov-split--mcp">
+          <div className="ov-mcp-card">
+            <div className="ov-mcp-head">
+              <span className="ov-mono">mcp_config.json · stdio</span>
+              <div className="ov-mcp-clients" aria-label="Supported MCP clients">
+                {MCP_CLIENTS.map((name) => (
+                  <span key={name} className="ov-mcp-pill">
+                    {name}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <pre className="ov-code">
+              <code>{MCP_SNIPPET}</code>
+            </pre>
+            <div className="ov-mcp-foot">
+              <span>Zero-install: <code>uvx raise-mcp</code></span>
+              <span>PyPI: <code>pip install raise-mcp</code></span>
+            </div>
+          </div>
+
+          <div className="ov-side">
+            <h3 className="ov-side-title">Why use RAISE MCP locally?</h3>
+            <ul className="ov-checklist is-ok">
+              {MCP_HIGHLIGHTS.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <div className="ov-actions ov-mcp-actions">
+              <Link to="/mcp" className="ov-btn ov-btn--primary">
+                Configure Local MCP <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </OverviewSection>
+
       {/* ---------- maDMP generation ---------- */}
       <OverviewSection
         id="madmp"
         tone="subtle"
-        index="05"
+        index="06"
         kicker="[ create_your_madmp ]"
         title="No maDMP? Create one from your dataset."
         lead="A machine-actionable DMP turns documentation into rules that software can check. If you do not have one, the application drafts it for you from your CSV, and you stay in control of the final result."
@@ -303,7 +368,7 @@ export default function Dashboard() {
       {/* ---------- RAISE AI: what it is and how it works ---------- */}
       <OverviewSection
         id="raise-ai"
-        index="06"
+        index="07"
         kicker="[ meet_raise_ai ]"
         title="Meet RAISE AI, your research data analyst."
         lead="RAISE AI is the AI agent inside the application. It does not guess: it investigates your dataset with analytical tools and its findings are verified before you see them."
@@ -314,7 +379,7 @@ export default function Dashboard() {
       {/* ---------- E. HOW IT WORKS ---------- */}
       <OverviewSection
         id="how-it-works"
-        index="07"
+        index="08"
         kicker="[ how_it_works ]"
         title="Deterministic methods and AI, working together."
         lead="The LLM is never the sole source of truth. Code computes the evidence and code verifies the result; the AI investigates in between."
@@ -326,7 +391,7 @@ export default function Dashboard() {
       <OverviewSection
         id="outcome"
         tone="subtle"
-        index="08"
+        index="09"
         kicker="[ the_outcome ]"
         title="Raw research datasets become better-understood, validated and more trustworthy assets."
       >
@@ -347,6 +412,9 @@ export default function Dashboard() {
               </Link>
               <Link to={session ? '/agent/chat' : '/datasets/upload'} className="ov-btn ov-btn--ghost">
                 {session ? 'Open AI Chat' : 'Generate Draft maDMP'}
+              </Link>
+              <Link to="/mcp" className="ov-btn ov-btn--ghost">
+                Connect via Local MCP
               </Link>
             </div>
           </div>
@@ -377,6 +445,7 @@ export default function Dashboard() {
           <Link to="/">Overview</Link>
           <Link to="/agent">Quality Inspector</Link>
           <Link to="/datasets/upload">maDMP Schema</Link>
+          <Link to="/mcp">MCP Server</Link>
         </nav>
       </footer>
     </div>

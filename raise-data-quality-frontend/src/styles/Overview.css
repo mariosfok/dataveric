@@ -1397,3 +1397,65 @@ html {
   .ov-madmp,
   .ov-madmp-body { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Local MCP Server section (05) ---------- */
+.ov-split--mcp {
+  align-items: center;
+}
+
+.ov-mcp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: var(--ink-bg);
+  border: 1px solid var(--ink-border);
+  box-shadow: var(--shadow-md);
+}
+
+.ov-mcp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ov-mcp-head .ov-mono {
+  color: var(--ink-muted);
+}
+
+.ov-mcp-clients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ov-mcp-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-ring);
+}
+
+.ov-mcp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ink-border);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.ov-mcp-foot code {
+  font-family: var(--font-mono);
+  color: var(--ink-text);
+}
+
+.ov-mcp-actions {
+  margin-top: 18px;
+}
