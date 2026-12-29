@@ -17,7 +17,7 @@ from raise_mcp.server import create_mcp_server
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
 AI_AGENT_DIR = REPO_ROOT / "ai-agent"
-MCP_SRC_DIR = REPO_ROOT / "raise-mcp" / "src"
+MCP_SRC_DIR = REPO_ROOT / "dataveric-mcp" / "src"
 
 
 def _make_server(allowed_dirs: tuple[Path, ...], max_file_mb: float = 50.0):

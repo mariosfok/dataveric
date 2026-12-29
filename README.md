@@ -91,7 +91,7 @@ pip install -e .
 
 The web UI also includes an interactive **MCP Server (`/mcp`)** setup page with client tabs (**Cursor**, **Claude Desktop**, **VS Code**, **Antigravity**), a **`uvx` / `pip`** toggle, an authorized folder input, and a **1-click Copy Config** button.
 
-> Full installation, client configuration examples (`raise-mcp/examples/`), privacy/security controls, and troubleshooting are documented in [`docs/MCP_GUIDE.md`](docs/MCP_GUIDE.md).
+> Full installation, client configuration examples (`dataveric-mcp/examples/`), privacy/security controls, and troubleshooting are documented in [`docs/MCP_GUIDE.md`](docs/MCP_GUIDE.md).
 
 ---
 
@@ -165,20 +165,20 @@ REQUEST_TIMEOUT_SECONDS=300
 ```
 
 #### 2. Start the Spring Boot Backend (Port `8080`)
-*(Optional)* Enable PostgreSQL persistence via gitignored `raise-data-quality/raise-data-quality/src/main/resources/application-local.properties` (falls back to in-memory storage if omitted):
+*(Optional)* Enable PostgreSQL persistence via gitignored `dataveric-backend/src/main/resources/application-local.properties` (falls back to in-memory storage if omitted):
 ```properties
 session.db.url=jdbc:postgresql://localhost:5432/raise_dq
 session.db.username=postgres
 session.db.password=your_password
 ```
 ```powershell
-cd raise-data-quality\raise-data-quality
+cd dataveric-backend
 .\mvnw.cmd spring-boot:run
 ```
 
 #### 3. Start the React Frontend (Port `5173`)
 ```powershell
-cd raise-data-quality-frontend
+cd dataveric-frontend
 npm install
 npm run dev
 ```
@@ -210,11 +210,11 @@ Open **http://localhost:5173** in your browser.
 ## Repository Structure
 
 ```text
-raise-ai-data-quality/
-├── raise-data-quality-frontend/   # React 19 + Vite UI (Quality Inspector, AI Chat, maDMP Editor)
-├── raise-data-quality/            # Spring Boot 4.1.1 (Java 21) API Gateway & Session Persistence
+dataveric/
+├── dataveric-frontend/            # React 19 + Vite UI (Quality Inspector, AI Chat, maDMP Editor)
+├── dataveric-backend/             # Spring Boot 4.1.1 (Java 21) API Gateway & Session Persistence
 ├── ai-agent/                      # Python 3.12 FastAPI AI Agent, shared raise_dq_core & verification gate
-├── raise-mcp/                     # Standalone local MCP Server (8 tools, STDIO, security guards & tests)
+├── dataveric-mcp/                 # Standalone local MCP Server (8 tools, STDIO, security guards & tests)
 ├── pyproject.toml                 # Packaging config for `dataveric-mcp` (core + MCP, no web stack)
 ├── benchmarks/                    # Ground-truth datasets & automated evaluation runner
 ├── finetuning/                    # QLoRA JSONL dataset generator & training notebook (Qwen3-4B)
@@ -244,14 +244,14 @@ Evaluated against 4 curated ground-truth datasets (including a clean negative co
 
 ```powershell
 # DataVeric MCP Server (Pytest — tools, security guards, 25k-row CSV, CLI & STDIO handshake)
-.\ai-agent\.venv\Scripts\python.exe -m pytest raise-mcp/tests -v
+.\ai-agent\.venv\Scripts\python.exe -m pytest dataveric-mcp/tests -v
 
 # Python AI Agent (Pytest)
 cd ai-agent
 .\.venv\Scripts\python.exe -m pytest tests/test_api_and_assessment.py tests/test_tools_and_sessions.py -v
 
 # Spring Boot Backend (JUnit / Maven)
-cd raise-data-quality\raise-data-quality
+cd dataveric-backend
 .\mvnw.cmd test
 
 # Ground-Truth Evaluation Suite (requires Python agent + LM Studio running)

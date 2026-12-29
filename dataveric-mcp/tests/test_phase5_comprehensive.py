@@ -19,7 +19,7 @@ from raise_mcp.server import create_mcp_server
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BENCHMARKS_DIR = REPO_ROOT / "benchmarks"
-EXAMPLES_DIR = REPO_ROOT / "raise-mcp" / "examples"
+EXAMPLES_DIR = REPO_ROOT / "dataveric-mcp" / "examples"
 
 EXPECTED_TOOLS = {
     "profile_dataset",

@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: raise-data-quality/raise-data-quality
+        working-directory: dataveric-backend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: raise-data-quality-frontend
+        working-directory: dataveric-frontend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -68,7 +68,7 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: raise-data-quality-frontend/package-lock.json
+          cache-dependency-path: dataveric-frontend/package-lock.json
 
       - name: Install frontend dependencies
         run: npm ci

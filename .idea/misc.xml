@@ -4,7 +4,7 @@
   <component name="MavenProjectsManager">
     <option name="originalFiles">
       <list>
-        <option value="$PROJECT_DIR$/raise-data-quality/raise-data-quality/pom.xml" />
+        <option value="$PROJECT_DIR$/dataveric-backend/pom.xml" />
       </list>
     </option>
   </component>

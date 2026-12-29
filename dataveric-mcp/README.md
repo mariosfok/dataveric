@@ -76,7 +76,7 @@ From the repository root:
 
 ```bash
 pip install -e ".[dev]"
-pytest raise-mcp/tests -v
+pytest dataveric-mcp/tests -v
 ```
 
-See ready-to-copy client templates in `raise-mcp/examples/` and the full guide on GitHub: [`docs/MCP_GUIDE.md`](https://github.com/mariosfok/dataveric/blob/main/docs/MCP_GUIDE.md).
+See ready-to-copy client templates in `dataveric-mcp/examples/` and the full guide on GitHub: [`docs/MCP_GUIDE.md`](https://github.com/mariosfok/dataveric/blob/main/docs/MCP_GUIDE.md).

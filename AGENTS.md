@@ -2,18 +2,19 @@
 
 ## Project snapshot
 
-This repository implements the **RAISE AI Data Quality** system using a polyglot architecture:
+This repository implements the **DataVeric** system using a polyglot architecture:
 
-- **React Frontend**: `raise-data-quality-frontend/` (Vite + React, talks ONLY to Spring Boot)
-- **Spring Boot Backend** (Application & Storage Owner): `raise-data-quality/raise-data-quality/` (Java 21, Spring Boot 4.1.1, base package `raise_data_quality`)
+- **React Frontend**: `dataveric-frontend/` (Vite + React, talks ONLY to Spring Boot)
+- **Spring Boot Backend** (Application & Storage Owner): `dataveric-backend/` (Java 21, Spring Boot 4.1.1, base package `raise_data_quality`)
 - **Python FastAPI AI Agent** (Data & AI Engine / Single LLM Gateway): `ai-agent/` (Python 3.12, FastAPI, pandas, scikit-learn, OpenAI-compatible client)
+- **Standalone Local MCP Server**: `dataveric-mcp/` (packaged as `dataveric-mcp` on PyPI, reusing `ai-agent/raise_dq_core/`)
 - **Architecture & Contracts Reference**: `docs/ARCHITECTURE_BOUNDARIES.md`
 
 ---
 
 ## Repository layout
 
-### Spring Boot (`raise-data-quality/raise-data-quality/src/main/java/raise_data_quality/`)
+### Spring Boot (`dataveric-backend/src/main/java/raise_data_quality/`)
 - `config/` — `RestClientConfig` (`10s` connect / `310s` read timeout), `SessionPersistenceConfig` (PostgreSQL vs InMemory selector)
 - `controller/` — `AiAgentController` (`/api/ai/agent/*`), `DatabaseController` (`/api/database/*`), `SchemaController` (`/api/schema/*`), `EvaluationController` (`/api/evaluation/*`), `HealthController` (`/api/health`)
 - `dto/` — `ApiErrorResponse`, `SchemaSuggestion`
@@ -40,7 +41,7 @@ This repository implements the **RAISE AI Data Quality** system using a polyglot
 
 ### Spring Boot (Windows PowerShell)
 ```powershell
-cd raise-data-quality\raise-data-quality
+cd dataveric-backend
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```

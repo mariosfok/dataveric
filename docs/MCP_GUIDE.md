@@ -90,7 +90,7 @@ pip install -e ".[dev]"
 
 Before connecting, choose one or more folders where your research CSV/Excel files live (for example `C:/Users/YourName/Documents/datasets`). `dataveric-mcp` **denies all file access** unless at least one directory is explicitly authorized via `--allowed-dir` or `DATAVERIC_MCP_ALLOWED_DIRS`.
 
-Ready-to-copy templates are also available under [`raise-mcp/examples/`](../raise-mcp/examples/).
+Ready-to-copy templates are also available under [`dataveric-mcp/examples/`](../dataveric-mcp/examples/).
 
 ### A. Cursor
 
@@ -248,7 +248,7 @@ From the repository root:
 
 ```powershell
 # DataVeric MCP tests (unit, security, 25k-row CSV, CLI & STDIO handshake)
-pytest raise-mcp/tests -v
+pytest dataveric-mcp/tests -v
 
 # Existing FastAPI & core tools regression tests
 cd ai-agent

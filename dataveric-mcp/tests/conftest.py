@@ -7,7 +7,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AI_AGENT_DIR = REPO_ROOT / "ai-agent"
-MCP_SRC_DIR = REPO_ROOT / "raise-mcp" / "src"
+MCP_SRC_DIR = REPO_ROOT / "dataveric-mcp" / "src"
 
 for path in (AI_AGENT_DIR, MCP_SRC_DIR):
     path_str = str(path)

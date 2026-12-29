@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "dataveric-mcp"
 version = "0.3.0"
 description = "Local Model Context Protocol (MCP) server exposing DataVeric AI data quality analysis tools"
-readme = "raise-mcp/README.md"
+readme = "dataveric-mcp/README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Marios Fok" }]
@@ -49,4 +49,4 @@ packages = ["raise_dq_core", "raise_dq_core.tools", "raise_mcp"]
 
 [tool.setuptools.package-dir]
 raise_dq_core = "ai-agent/raise_dq_core"
-raise_mcp = "raise-mcp/src/raise_mcp"
+raise_mcp = "dataveric-mcp/src/raise_mcp"

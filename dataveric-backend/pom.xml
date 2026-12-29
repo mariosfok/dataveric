@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>gr.thesis</groupId>
-    <artifactId>raise-data-quality</artifactId>
+    <artifactId>dataveric-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name/>
     <description/>

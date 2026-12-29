@@ -1,6 +1,6 @@
 # Service Boundaries, API Contracts & Session Lifecycle
 
-This document defines the architectural boundaries between the **Spring Boot backend** (`raise-data-quality`) and the **Python FastAPI AI Agent** (`ai-agent`) in the RAISE AI Data Quality system.
+This document defines the architectural boundaries between the **Spring Boot backend** (`dataveric-backend`) and the **Python FastAPI AI Agent** (`ai-agent`) in the DataVeric system.
 
 ---
 
@@ -23,7 +23,7 @@ Local LLM Server (LM Studio — Inference Only)
 
 ## 2. Service Boundaries (What Each Service Is Allowed To Do)
 
-### Spring Boot Backend (`raise-data-quality`)
+### Spring Boot Backend (`dataveric-backend`)
 
 | Allowed (Responsibilities) | Not Allowed (Out of Scope) |
 | :--- | :--- |

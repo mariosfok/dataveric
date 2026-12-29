@@ -47,7 +47,7 @@ services:
 
   backend:
     build:
-      context: ./raise-data-quality/raise-data-quality
+      context: ./dataveric-backend
     container_name: raise-backend
     ports:
       - "8080:8080"
@@ -73,7 +73,7 @@ services:
 
   frontend:
     build:
-      context: ./raise-data-quality-frontend
+      context: ./dataveric-frontend
     container_name: raise-frontend
     ports:
       - "3000:80"
