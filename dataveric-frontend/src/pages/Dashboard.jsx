@@ -180,10 +180,9 @@ export default function Dashboard() {
             Research data you can <span className="ov-grad">actually trust.</span>
           </h1>
           <p className="ov-hero-sub">
-            <strong>DataVeric</strong> inspects, validates, and explains the quality of tabular and
-            research datasets. Built as a B.Sc. thesis at the University of Macedonia, it combines
-            deterministic Python analytics with AI-assisted investigation and checks every finding
-            against the real data.
+            <strong>DataVeric</strong> audits, validates, and explains the quality of tabular and
+            research datasets. It combines deterministic Python analytics with AI-assisted
+            investigation — and verifies every finding against the real rows before you see it.
           </p>
           <div className="ov-actions">
             <Link to="/agent" className="ov-btn ov-btn--primary">
@@ -277,7 +276,7 @@ export default function Dashboard() {
         index="03"
         kicker="[ fair_by_design · open_science ]"
         title="Built for FAIR-by-Design, processing-ready research data."
-        lead="Modern open-science ecosystems (such as the European Open Science Cloud) shift research from simply downloading raw files to running algorithms on FAIR, processing-ready datasets."
+        lead="Modern open-science ecosystems — such as the European Open Science Cloud (EOSC) and the Horizon Europe RAISE Suite — shift research from simply downloading raw files to running algorithms on FAIR, processing-ready datasets."
       >
         <div className="ov-split ov-split--eco">
           <EcosystemDiagram />
@@ -298,10 +297,20 @@ export default function Dashboard() {
               must be verified before analysis.
             </p>
             <p className="ov-note">
-              DataVeric acts as an independent pre-processing Data Quality Gate and maDMP
-              governance assistant — keeping sensitive datasets local and every AI finding
-              row-verified.
+              DataVeric is an independent pre-processing Data Quality Gate and maDMP governance
+              tool aligned with this FAIR-by-Design vision (not officially affiliated with the
+              RAISE Suite consortium).
             </p>
+            <div className="ov-actions ov-mcp-actions">
+              <a
+                href="https://raise-suite.eu/"
+                target="_blank"
+                rel="noreferrer"
+                className="ov-btn ov-btn--ghost"
+              >
+                Explore RAISE Suite (raise-suite.eu) <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
       </OverviewSection>
