@@ -13,7 +13,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
 > **Live Demo:** [https://raise-ai-data-quality.vercel.app/](https://raise-ai-data-quality.vercel.app/)  
-> *Hosted on Vercel + Render (Free Tier) + Groq. The first request may take ~30–60s to wake the backend up. Please use sample or non-sensitive datasets in the public demo — or self-host locally with Docker + LM Studio for 100% offline GDPR privacy.*
+> *Hosted on Vercel + Render (Free Tier) + Groq. The first request may take ~30–60s to wake the backend up. Please use sample or non-sensitive datasets in the public demo. For 100% local, private analysis on your own machine, connect the [RAISE MCP Server (`raise-mcp`)](docs/MCP_GUIDE.md) directly to Cursor, Claude Desktop, VS Code, or Antigravity — or self-host the full web stack with Docker + LM Studio.*
 
 ---
 
@@ -69,15 +69,25 @@ flowchart TD
 
 > For service boundaries, timeout hierarchy, and error contracts, see [`docs/ARCHITECTURE_BOUNDARIES.md`](docs/ARCHITECTURE_BOUNDARIES.md).
 
-### RAISE MCP Server (Cursor / Claude Desktop / VS Code)
+### RAISE MCP Server (Cursor / Claude Desktop / VS Code / Antigravity)
 
-In addition to the web application, RAISE ships a standalone local **Model Context Protocol (MCP) server** (`raise-mcp`) that exposes 6 read-only data quality tools (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `query_dataset`, `generate_quality_report`) directly inside **Cursor**, **Claude Desktop**, and **VS Code** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
+In addition to the web application, RAISE ships a standalone local **Model Context Protocol (MCP) server** (`raise-mcp`) that exposes 6 read-only data quality tools (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `query_dataset`, `generate_quality_report`) directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
 
 ```powershell
-# Local editable install from repository root
+# Zero-install (recommended once published to PyPI)
+uvx raise-mcp --allowed-dir C:/Users/YourName/Documents/datasets
+
+# Standard install (once published to PyPI)
+pip install raise-mcp
+
+# Install directly from GitHub before the first PyPI release
+pip install git+https://github.com/mariosfok/raise-ai-data-quality.git
+
+# Local editable install from a cloned repository
 pip install -e .
-raise-mcp --version
 ```
+
+The web UI also includes an interactive **MCP Server (`/mcp`)** setup page with client tabs (**Cursor**, **Claude Desktop**, **VS Code**, **Antigravity**), a **`uvx` / `pip`** toggle, an authorized folder input, and a **1-click Copy Config** button.
 
 > Full installation, client configuration examples (`raise-mcp/examples/`), privacy/security controls, and troubleshooting are documented in [`docs/MCP_GUIDE.md`](docs/MCP_GUIDE.md).
 
@@ -92,6 +102,7 @@ raise-mcp --version
 - **20 Read-Only Analytical Tools**: Modular `pandas` / `scikit-learn` toolkit for profiling, statistics, anomaly detection (IQR, Z-score, MAD, Isolation Forest), PII/GDPR checks, and non-destructive cleaning previews.
 - **Interactive AI Data Analyst Chat**: Natural-language Q&A over uploaded datasets with server-side chat history, live tool-execution traces, and one-click jump from any finding to chat.
 - **maDMP & Schema Governance**: Validate datasets against JSON Schema, Frictionless Table Schema, or RDA/RAISE **maDMP** (`payload_schema`), and generate schema suggestions via `/schema/suggest`.
+- **Standalone Local MCP Server (`raise-mcp`)**: Run 6 read-only data quality tools directly inside **Cursor**, **Claude Desktop**, **VS Code**, or **Antigravity** with fail-closed directory allowlists, automatic PII masking, and an interactive **`/mcp`** setup generator in the web UI.
 - **External Database Inspection & Security Controls**: Connect read-only to PostgreSQL/MySQL/MariaDB tables (`/api/database/*`), with configurable upload limits (`MAX_UPLOAD_MB`), toggleable database endpoints (`DATABASE_ENDPOINTS_ENABLED`), an optional `X-API-Key` guard (`APP_API_KEY`), and loopback-bound Docker ports (`127.0.0.1`).
 - **Benchmarks & QLoRA Fine-Tuning**: Ground-truth evaluation suite (`benchmarks/`) and a Python JSONL dataset generator + QLoRA fine-tuning workflow (`finetuning/`) for `Qwen3-4B`.
 
@@ -230,6 +241,9 @@ Evaluated against 4 curated ground-truth datasets (including a clean negative co
 ### Running Tests & Benchmarks
 
 ```powershell
+# RAISE MCP Server (Pytest — tools, security guards, 25k-row CSV, CLI & STDIO handshake)
+.\ai-agent\.venv\Scripts\python.exe -m pytest raise-mcp/tests -v
+
 # Python AI Agent (Pytest)
 cd ai-agent
 .\.venv\Scripts\python.exe -m pytest tests/test_api_and_assessment.py tests/test_tools_and_sessions.py -v
