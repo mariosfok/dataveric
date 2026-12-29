@@ -60,15 +60,15 @@ export default function RaiseAiPanel() {
         <div className="ov-ai-robot">
           <RobotIcon variant="waving" size={140} eyeOffset={eyes} />
         </div>
-        <span className="ov-mono">raise_ai · data analyst</span>
-        <h3>Hi, I&apos;m RAISE AI. Ask me about your data.</h3>
+        <span className="ov-mono">dataveric_ai · data analyst</span>
+        <h3>Hi, I&apos;m DataVeric AI. Ask me about your data.</h3>
         <p>
           A conversational analyst that works on the same CSV and maDMP session as the Quality
           Inspector. All LLM calls go through the Python service, so the AI only sees your data
           through its tools.
         </p>
         <Link to="/agent/chat" className="ov-btn ov-btn--primary">
-          Ask RAISE AI <span aria-hidden="true">→</span>
+          Ask DataVeric AI <span aria-hidden="true">→</span>
         </Link>
       </div>
 

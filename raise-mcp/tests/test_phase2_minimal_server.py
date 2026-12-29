@@ -208,7 +208,7 @@ def test_stdio_end_to_end_handshake_and_tool_call():
         async with stdio_client(params) as (read_stream, write_stream):
             async with ClientSession(read_stream, write_stream) as session:
                 init_result = await session.initialize()
-                assert init_result.server_info.name == "raise-data-quality"
+                assert init_result.server_info.name == "dataveric"
 
                 tools_result = await session.list_tools()
                 names = {t.name for t in tools_result.tools}

@@ -1,14 +1,14 @@
 {
   "servers": {
-    "raise-data-quality": {
+    "dataveric": {
       "type": "stdio",
-      "command": "raise-mcp",
+      "command": "dataveric-mcp",
       "args": [
         "--allowed-dir",
         "C:/Users/YourName/Documents/datasets"
       ],
       "env": {
-        "RAISE_MCP_MAX_FILE_MB": "50"
+        "DATAVERIC_MCP_MAX_FILE_MB": "50"
       }
     }
   }

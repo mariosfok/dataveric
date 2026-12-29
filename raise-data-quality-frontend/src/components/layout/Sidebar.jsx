@@ -74,9 +74,9 @@ export default function Sidebar() {
               <rect x="16.5" y="16.5" width="5.5" height="5.5" rx="1.4" className="logo-cell logo-cell--verified" />
             </svg>
           </span>
-          {/* Brand text distinguishes this independent thesis project from the official RAISE Suite portal */}
-          <span className="nav-brand-name">RAISE AI Data Quality</span>
-          <span className="nav-brand-sub">UoM Thesis · Inspired by RAISE</span>
+          {/* Brand text for DataVeric (independent B.Sc. thesis at University of Macedonia) */}
+          <span className="nav-brand-name">DataVeric</span>
+          <span className="nav-brand-sub">AI Data Quality · UoM Thesis</span>
         </Link>
 
         <nav

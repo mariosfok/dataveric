@@ -34,13 +34,13 @@ EXPECTED_TOOLS = {
 
 
 def _find_installed_cli() -> str:
-    """Locate the installed `raise-mcp` console script inside the current Python env."""
+    """Locate the installed `dataveric-mcp` console script inside the current Python env."""
     scripts_dir = Path(sys.executable).parent
-    for candidate_name in ("raise-mcp.exe", "raise-mcp"):
+    for candidate_name in ("dataveric-mcp.exe", "dataveric-mcp"):
         candidate = scripts_dir / candidate_name
         if candidate.exists():
             return str(candidate)
-    return "raise-mcp"
+    return "dataveric-mcp"
 
 
 def _make_server(allowed_dirs: tuple[Path, ...], max_file_mb: float = 50.0):
@@ -75,7 +75,7 @@ def test_installed_cli_version_and_stdio_without_pythonpath():
         timeout=15,
     )
     assert version_proc.returncode == 0
-    assert f"raise-mcp {__version__}" in version_proc.stdout
+    assert f"dataveric-mcp {__version__}" in version_proc.stdout
 
     async def _handshake():
         params = StdioServerParameters(
@@ -86,7 +86,7 @@ def test_installed_cli_version_and_stdio_without_pythonpath():
         async with stdio_client(params) as (read_stream, write_stream):
             async with ClientSession(read_stream, write_stream) as session:
                 init = await session.initialize()
-                assert init.server_info.name == "raise-data-quality"
+                assert init.server_info.name == "dataveric"
 
                 tools = await session.list_tools()
                 assert {t.name for t in tools.tools} == EXPECTED_TOOLS
@@ -361,7 +361,7 @@ def test_structured_output_contracts_and_client_config_examples():
         "pii_redacted",
     } <= set(preview_payload.keys())
 
-    # Verify all bundled client config templates are valid JSON referencing `raise-mcp`.
+    # Verify all bundled client config templates are valid JSON referencing `dataveric-mcp`.
     for filename, root_key in (
         ("cursor-mcp.json", "mcpServers"),
         ("claude_desktop_config.json", "mcpServers"),
@@ -369,6 +369,6 @@ def test_structured_output_contracts_and_client_config_examples():
     ):
         config_path = EXAMPLES_DIR / filename
         data = json.loads(config_path.read_text(encoding="utf-8"))
-        entry = data[root_key]["raise-data-quality"]
-        assert entry["command"] == "raise-mcp"
+        entry = data[root_key]["dataveric"]
+        assert entry["command"] == "dataveric-mcp"
         assert "--allowed-dir" in entry["args"]

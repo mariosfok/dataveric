@@ -199,7 +199,7 @@ export default function AiAgent() {
     <div className="agent-page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">[ ai_data_quality · quality_inspector ]</span>
+          <span className="eyebrow">[ dataveric · quality_inspector ]</span>
           <h1>maDMP &amp; Dataset <span className="text-grad">Quality Inspector</span></h1>
           <p>
             Upload a CSV dataset and optional maDMP / metadata to verify what
@@ -212,15 +212,14 @@ export default function AiAgent() {
       <aside className="demo-privacy-notice" aria-label="Public demo privacy notice">
         <span className="demo-privacy-badge">Public Academic Demo · UoM Thesis</span>
         <p>
-          Independent academic project inspired by the RAISE Suite (not officially affiliated with
-          the RAISE consortium). Please upload <strong>sample or synthetic CSVs only</strong> — do
+          DataVeric public demo. Please upload <strong>sample or synthetic CSVs only</strong> — do
           not upload real personal or confidential data. Datasets are processed via cloud services
           (Render, Neon, Groq) and automatically expire after 30 minutes of inactivity. For{' '}
           <strong>100% local, private analysis</strong> on your own machine, connect the{' '}
-          <Link to="/mcp">RAISE MCP Server</Link> in Cursor, Claude Desktop, VS Code, or Antigravity
+          <Link to="/mcp">DataVeric MCP Server</Link> in Cursor, Claude Desktop, VS Code, or Antigravity
           — or self-host the full web stack with{' '}
           <a
-            href="https://github.com/mariosfok/raise-ai-data-quality"
+            href="https://github.com/mariosfok/dataveric"
             target="_blank"
             rel="noreferrer"
           >
@@ -422,7 +421,7 @@ export default function AiAgent() {
                       type="text"
                       value={dbForm.databaseName}
                       onChange={(e) => handleDbFieldChange('databaseName', e.target.value)}
-                      placeholder="e.g. raise_db"
+                      placeholder="e.g. research_db"
                       required
                     />
                   </label>
@@ -770,7 +769,7 @@ export default function AiAgent() {
         </section>
       )}
 
-      {/* Floating bottom-right RAISE AI mini chat (Quality Inspector only) */}
+      {/* Floating bottom-right DataVeric AI mini chat (Quality Inspector only) */}
       <FloatingChatWidget />
     </div>
   );

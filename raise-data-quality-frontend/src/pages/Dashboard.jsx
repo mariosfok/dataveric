@@ -40,11 +40,11 @@ const IMPACTS = [
 const NAV = [
   { id: 'understanding-data', label: 'Research data' },
   { id: 'why-quality', label: 'Why quality' },
-  { id: 'raise-suite', label: 'RAISE Suite' },
+  { id: 'fair-open-science', label: 'FAIR & maDMP' },
   { id: 'solution', label: 'Our solution' },
   { id: 'local-mcp', label: 'AI Agent (MCP)' },
   { id: 'madmp', label: 'Create a maDMP' },
-  { id: 'raise-ai', label: 'RAISE AI' },
+  { id: 'dataveric-ai', label: 'DataVeric AI' },
   { id: 'how-it-works', label: 'How it works' },
   { id: 'outcome', label: 'Outcome' },
 ];
@@ -75,7 +75,7 @@ const CAPABILITIES = [
   },
   {
     title: 'FAIR and maDMP Governance',
-    text: 'JSON Schema and Frictionless Table Schema validation, RDA / RAISE maDMP support and schema suggestions.',
+    text: 'JSON Schema and Frictionless Table Schema validation, RDA maDMP support and schema suggestions.',
     tone: 'plan',
   },
   {
@@ -108,13 +108,13 @@ const MCP_HIGHLIGHTS = [
   'Your CSV & Excel (.xlsx) files never leave your computer — zero cloud uploads',
   'Massive token savings: pandas analyzes the whole dataset locally and sends your agent only compact JSON summaries — never raw tables',
   'Lower cost & higher accuracy: deterministic Python calculations prevent context-window overflow and LLM math hallucinations',
-  'Gives your own AI agent 8 verified RAISE tools (quality checks, anomalies, maDMP validation, cleaning previews)',
+  'Gives your own AI agent 8 verified DataVeric tools (quality checks, anomalies, maDMP validation, cleaning previews)',
   'You choose the exact read-only folders, and personal data (emails, phones, IBANs) is masked automatically',
 ];
 
 const CONTACT_EMAIL = 'mariosfokianos1@gmail.com';
 const CONTACT_MAILTO =
-  'mailto:mariosfokianos1@gmail.com?subject=RAISE%20AI%20Data%20Quality';
+  'mailto:mariosfokianos1@gmail.com?subject=DataVeric%20AI%20Data%20Quality';
 
 export default function Dashboard() {
   const { datasets } = useDatasets();
@@ -175,15 +175,15 @@ export default function Dashboard() {
       {/* ---------- HERO ---------- */}
       <header className="ov-hero">
         <div className="ov-hero-copy">
-          <span className="ov-kicker">[ ai_data_quality · uom_thesis ]</span>
+          <span className="ov-kicker">[ dataveric · ai_data_quality ]</span>
           <h1>
             Research data you can <span className="ov-grad">actually trust.</span>
           </h1>
           <p className="ov-hero-sub">
-            Inspired by the Horizon Europe <strong>RAISE Suite</strong> (Research Analysis
-            Identifier System) ecosystem, RAISE AI Data Quality inspects, validates and explains
-            the quality of research datasets. It combines deterministic analysis with AI-assisted
-            investigation, and checks every finding against the real data.
+            <strong>DataVeric</strong> inspects, validates, and explains the quality of tabular and
+            research datasets. Built as a B.Sc. thesis at the University of Macedonia, it combines
+            deterministic Python analytics with AI-assisted investigation and checks every finding
+            against the real data.
           </p>
           <div className="ov-actions">
             <Link to="/agent" className="ov-btn ov-btn--primary">
@@ -271,27 +271,26 @@ export default function Dashboard() {
         </blockquote>
       </OverviewSection>
 
-      {/* ---------- C. UNDERSTANDING RAISE SUITE ---------- */}
+      {/* ---------- C. FAIR-BY-DESIGN & OPEN SCIENCE ---------- */}
       <OverviewSection
-        id="raise-suite"
+        id="fair-open-science"
         index="03"
-        kicker="[ understanding_raise_suite ]"
-        title="What is RAISE Suite? From shared files to processing-ready data."
-        lead="RAISE (Research Analysis Identifier System) and its Horizon Europe follow-on project, RAISE Suite, form an open-science ecosystem integrated with the European Open Science Cloud (EOSC)."
+        kicker="[ fair_by_design · open_science ]"
+        title="Built for FAIR-by-Design, processing-ready research data."
+        lead="Modern open-science ecosystems (such as the European Open Science Cloud) shift research from simply downloading raw files to running algorithms on FAIR, processing-ready datasets."
       >
         <div className="ov-split ov-split--eco">
           <EcosystemDiagram />
           <div className="ov-side">
             <p className="ov-text">
-              RAISE shifts open science from simply downloading raw files to making{' '}
-              <strong>data open for processing</strong> — bringing algorithms to the data inside a{' '}
-              <strong>FAIR-by-Design</strong>, privacy-preserving infrastructure.
+              Instead of copying sensitive raw tables around, FAIR-by-Design workflows make{' '}
+              <strong>data open for processing</strong> — bringing verified analytical checks to
+              the data inside a <strong>privacy-preserving</strong> setup.
             </p>
             <p className="ov-text">
-              It supports provenance and governance through persistent{' '}
-              <strong>Research Analysis Identifiers</strong> and{' '}
+              They support provenance and governance through persistent identifiers and{' '}
               <strong>Machine-Actionable Data Management Plans (maDMPs)</strong> that software can
-              read and act on.
+              read, validate, and act on.
             </p>
             <p className="ov-text">
               For data to be genuinely processing-ready, its <strong>quality</strong>,{' '}
@@ -299,20 +298,10 @@ export default function Dashboard() {
               must be verified before analysis.
             </p>
             <p className="ov-note">
-              RAISE AI Data Quality is an independent academic B.Sc. thesis project inspired by the
-              RAISE Suite vision. It is not officially affiliated with or endorsed by the RAISE /
-              RAISE Suite consortium or the European Union.
+              DataVeric acts as an independent pre-processing Data Quality Gate and maDMP
+              governance assistant — keeping sensitive datasets local and every AI finding
+              row-verified.
             </p>
-            <div className="ov-actions ov-mcp-actions">
-              <a
-                href="https://raise-suite.eu/"
-                target="_blank"
-                rel="noreferrer"
-                className="ov-btn ov-btn--ghost"
-              >
-                Visit RAISE Suite (raise-suite.eu) <span aria-hidden="true">↗</span>
-              </a>
-            </div>
           </div>
         </div>
       </OverviewSection>
@@ -322,7 +311,7 @@ export default function Dashboard() {
         id="solution"
         tone="subtle"
         index="04"
-        kicker="[ raise_ai_data_quality ]"
+        kicker="[ dataveric · platform ]"
         title="Inspect, validate and investigate, in one place."
         lead="Before researchers can trust a dataset it has to be inspected, profiled and checked. Doing that by hand is slow, hard to scale, and easily misses hidden inconsistencies. This application offers an integrated environment that combines deterministic analysis with AI-assisted investigation."
       >
@@ -351,13 +340,13 @@ export default function Dashboard() {
         index="05"
         kicker="[ connect_your_ai_agent · mcp ]"
         title="Prefer 100% local — or want to use your own AI agent?"
-        lead="Whether you want sensitive datasets to stay strictly on your computer or simply prefer working inside your own AI agent (Claude Desktop, Cursor, VS Code, or Antigravity), connect RAISE via MCP for private, token-efficient analysis."
+        lead="Whether you want sensitive datasets to stay strictly on your computer or simply prefer working inside your own AI agent (Claude Desktop, Cursor, VS Code, or Antigravity), connect DataVeric via MCP for private, token-efficient analysis."
       >
         <div className="ov-split ov-split--mcp">
           {/* Visual 3-step story showing what happens instead of raw JSON */}
           <div className="ov-mcp-card">
             <div className="ov-mcp-head">
-              <span className="ov-mono">your_ai_agent + raise_tools (via MCP)</span>
+              <span className="ov-mono">your_ai_agent + dataveric_tools (via MCP)</span>
               <div className="ov-mcp-clients" aria-label="Supported AI agents">
                 {MCP_CLIENTS.map((name) => (
                   <span key={name} className="ov-mcp-pill">
@@ -370,16 +359,16 @@ export default function Dashboard() {
             <div className="ov-mcp-step">
               <span className="ov-mcp-step-label">1. You ask your AI agent</span>
               <p className="ov-mcp-prompt">
-                &ldquo;Analyze <code>clinical_trial.csv</code> with RAISE — find quality issues,
-                outliers, and personal data.&rdquo;
+                &ldquo;Analyze <code>clinical_trial.csv</code> with DataVeric — find quality
+                issues, outliers, and personal data.&rdquo;
               </p>
             </div>
 
             <div className="ov-mcp-step">
               <span className="ov-mcp-step-label">
-                2. RAISE runs locally on your computer (no cloud upload)
+                2. DataVeric runs locally on your computer (no cloud upload)
               </span>
-              <div className="ov-mcp-tools" aria-label="Local RAISE tools called by the agent">
+              <div className="ov-mcp-tools" aria-label="Local DataVeric tools called by the agent">
                 {MCP_FLOW_TOOLS.map((tool) => (
                   <span key={tool} className="ov-mcp-tool-chip">
                     {tool}
@@ -397,8 +386,8 @@ export default function Dashboard() {
             </div>
 
             <div className="ov-mcp-foot">
-              <span>One-line setup: <code>uvx raise-mcp</code></span>
-              <span>or <code>pip install raise-mcp</code></span>
+              <span>One-line setup: <code>uvx dataveric-mcp</code></span>
+              <span>or <code>pip install dataveric-mcp</code></span>
             </div>
           </div>
 
@@ -408,8 +397,8 @@ export default function Dashboard() {
               <p>
                 <strong>MCP (Model Context Protocol)</strong> is an open standard — like{' '}
                 <em>USB-C for AI agents</em>. Instead of copying files into a web form, it lets
-                your AI assistant safely call RAISE&apos;s 8 verified data quality tools locally on
-                your machine.
+                your AI assistant safely call DataVeric&apos;s 8 verified data quality tools locally
+                on your machine.
               </p>
             </div>
             <ul className="ov-checklist is-ok">
@@ -438,13 +427,13 @@ export default function Dashboard() {
         <MadmpGenerator />
       </OverviewSection>
 
-      {/* ---------- RAISE AI: what it is and how it works ---------- */}
+      {/* ---------- DataVeric AI: what it is and how it works ---------- */}
       <OverviewSection
-        id="raise-ai"
+        id="dataveric-ai"
         index="07"
-        kicker="[ meet_raise_ai ]"
-        title="Meet RAISE AI, your research data analyst."
-        lead="RAISE AI is the AI agent inside the application. It does not guess: it investigates your dataset with analytical tools and its findings are verified before you see them."
+        kicker="[ meet_dataveric_ai ]"
+        title="Meet DataVeric AI, your research data analyst."
+        lead="DataVeric AI is the AI agent inside the application. It does not guess: it investigates your dataset with analytical tools and its findings are verified before you see them."
       >
         <RaiseAiPanel />
       </OverviewSection>
@@ -513,7 +502,7 @@ export default function Dashboard() {
       </OverviewSection>
 
       <footer className="ov-footer">
-        <span className="ov-mono">Thesis for the University Of Macedonia</span>
+        <span className="ov-mono">DataVeric · B.Sc. Thesis, University of Macedonia</span>
         <nav aria-label="Footer navigation">
           <Link to="/">Overview</Link>
           <Link to="/agent">Quality Inspector</Link>
@@ -532,18 +521,17 @@ export default function Dashboard() {
             {emailCopied ? '✓ Email copied' : CONTACT_EMAIL}
           </button>
           <a
-            href="https://github.com/mariosfok/raise-ai-data-quality"
+            href="https://github.com/mariosfok/dataveric"
             target="_blank"
             rel="noreferrer"
           >
             GitHub
           </a>
         </nav>
-        {/* Non-affiliation disclaimer clarifying this is an independent thesis project */}
+        {/* Academic attribution footer line */}
         <p className="ov-footer-disclaimer">
-          Independent academic B.Sc. thesis at the University of Macedonia, inspired by the RAISE
-          Suite ecosystem. Not an official product of, nor affiliated with or endorsed by, the
-          RAISE / RAISE Suite consortium or the European Union.
+          Independent open-source B.Sc. thesis project developed at the Department of Applied
+          Informatics, University of Macedonia.
         </p>
       </footer>
     </div>

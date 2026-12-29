@@ -1,10 +1,10 @@
-# RAISE AI Data Quality
+# DataVeric
 
-> Autonomous AI-powered **Data Quality Assessment**, **Interactive Data Analyst Chat**, and **FAIR / maDMP Schema Governance** inspired by the **RAISE Suite** ecosystem — combining deterministic Python analytics with local OpenAI-compatible LLMs and row-level verification.
+> Autonomous AI-powered **Data Quality Assessment**, **Interactive Data Analyst Chat**, and **FAIR / maDMP Schema Governance** — combining deterministic Python analytics with local OpenAI-compatible LLMs and a row-level verification gate.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://raise-ai-data-quality.vercel.app/)
-[![PyPI](https://img.shields.io/pypi/v/raise-mcp?label=PyPI%20raise-mcp&color=0b6e75)](https://pypi.org/project/raise-mcp/)
-[![CI](https://github.com/mariosfok/raise-ai-data-quality/actions/workflows/ci.yml/badge.svg)](https://github.com/mariosfok/raise-ai-data-quality/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://dataveric.vercel.app/)
+[![PyPI](https://img.shields.io/pypi/v/dataveric-mcp?label=PyPI%20dataveric-mcp&color=0b6e75)](https://pypi.org/project/dataveric-mcp/)
+[![CI](https://github.com/mariosfok/dataveric/actions/workflows/ci.yml/badge.svg)](https://github.com/mariosfok/dataveric/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688)
 ![React](https://img.shields.io/badge/React-19-61dafb)
@@ -13,28 +13,26 @@
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-6db33f)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ed)
 
-> **Live Demo:** [https://raise-ai-data-quality.vercel.app/](https://raise-ai-data-quality.vercel.app/)  
-> **PyPI Package:** [raise-mcp](https://pypi.org/project/raise-mcp/) (`uvx raise-mcp` / `pip install raise-mcp`)  
-> *Hosted on Vercel + Render (Free Tier) + Groq. The first request may take ~30–60s to wake the backend up. Please use sample or non-sensitive datasets in the public demo. For 100% local, private analysis on your own machine, connect the [RAISE MCP Server (`raise-mcp`)](docs/MCP_GUIDE.md) directly to Cursor, Claude Desktop, VS Code, or Antigravity — or self-host the full web stack with Docker + LM Studio.*
-
-> **Disclaimer:** Independent academic B.Sc. thesis project at the University of Macedonia (UoM), inspired by the Horizon Europe RAISE Suite ecosystem. This web application and the `raise-mcp` PyPI package are **not** official products of, nor affiliated with or endorsed by, the RAISE / RAISE Suite consortium or the European Union.
+> **Live Demo:** [https://dataveric.vercel.app/](https://dataveric.vercel.app/)  
+> **PyPI Package:** [dataveric-mcp](https://pypi.org/project/dataveric-mcp/) (`uvx dataveric-mcp` / `pip install dataveric-mcp`)  
+> *Hosted on Vercel + Render (Free Tier) + Groq. The first request may take ~30–60s to wake the backend up. Please use sample or non-sensitive datasets in the public demo. For 100% local, private analysis on your own machine, connect the [DataVeric MCP Server (`dataveric-mcp`)](docs/MCP_GUIDE.md) directly to Cursor, Claude Desktop, VS Code, or Antigravity — or self-host the full web stack with Docker + LM Studio.*
 
 ---
 
 ## Overview
 
-**RAISE AI Data Quality** is a full-stack, containerized data quality evaluation platform built for research datasets inspired by the **RAISE Suite** ecosystem. It pairs deterministic `pandas` / `scikit-learn` tools with a local OpenAI-compatible LLM (via **LM Studio**) so sensitive tabular datasets can be audited without leaving the local environment.
+**DataVeric** is a full-stack, containerized data quality evaluation platform built for tabular and research datasets. It pairs deterministic `pandas` / `scikit-learn` tools with a local OpenAI-compatible LLM (via **LM Studio**) so sensitive datasets can be audited without leaving the local environment.
 
 To prevent LLM hallucinations, every AI-generated finding passes through a **row-level DataFrame verification gate** (`verify_findings`) that checks reported row indices and cell values against the live dataset before returning results to the user.
 
-**About RAISE Suite:** [RAISE](https://raise-science.eu/) and [RAISE Suite](https://raise-suite.eu/) (*Research Analysis Identifier System*) form an EU-funded Horizon Europe / EOSC open-science ecosystem that shifts research from merely downloading raw files to sending processing algorithms directly to FAIR, processing-ready datasets. This platform serves as a pre-processing Data Quality Gate and maDMP governance assistant aligned with that vision.
+**FAIR-by-Design & Open Science:** Modern research infrastructures (such as the European Open Science Cloud / EOSC) emphasize shifting from merely downloading raw files to sending processing algorithms directly to FAIR, processing-ready datasets. DataVeric serves as a pre-processing Data Quality Gate and maDMP governance assistant aligned with that approach.
 
 ### How It Works
 
 1. **Upload or Connect** — Upload a CSV (up to `20 MB` by default) with optional metadata/maDMP JSON, or inspect a table from an external PostgreSQL/MySQL/MariaDB database.
 2. **Run 3-Phase Quality Audit** — Combine deterministic checks, agentic tool calling, and row-level DataFrame verification (`verify_findings`) to surface verified issues across 6 dimensions.
 3. **Inspect & Chat** — Jump from any finding to highlighted rows in the dataset preview or ask follow-up questions in the AI Data Analyst chat.
-4. **Generate & Export maDMP** — Build an editable RDA/RAISE maDMP `payload_schema` (batched for wide CSVs, with deterministic profile fallback if the LLM is unavailable) and download the JSON.
+4. **Generate & Export maDMP** — Build an editable RDA maDMP `payload_schema` (batched for wide CSVs, with deterministic profile fallback if the LLM is unavailable) and download the JSON.
 
 ---
 
@@ -51,7 +49,7 @@ To prevent LLM hallucinations, every AI-generated finding passes through a **row
 ![Interactive AI Data Analyst Chat](docs/images/ai-chat.jpg)
 
 ### maDMP & Payload Schema Governance
-*LLM-assisted schema generation with interactive field constraints and live RDA/RAISE maDMP JSON preview & export.*
+*LLM-assisted schema generation with interactive field constraints and live RDA maDMP JSON preview & export.*
 
 ![maDMP Payload Schema Governance](docs/images/madmp-schema.jpg)
 
@@ -73,19 +71,19 @@ flowchart TD
 
 > For service boundaries, timeout hierarchy, and error contracts, see [`docs/ARCHITECTURE_BOUNDARIES.md`](docs/ARCHITECTURE_BOUNDARIES.md).
 
-### RAISE MCP Server (Cursor / Claude Desktop / VS Code / Antigravity)
+### DataVeric MCP Server (Cursor / Claude Desktop / VS Code / Antigravity)
 
-In addition to the web application, this project also publishes an independent standalone local **Model Context Protocol (MCP) server** ([`raise-mcp`](https://pypi.org/project/raise-mcp/)) on **PyPI** that exposes **8 read-only data quality tools** (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `validate_schema`, `preview_cleaning`, `query_dataset`, `generate_quality_report`) for **CSV and Excel (`.xlsx`)** datasets directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
+In addition to the web application, DataVeric also ships a standalone local **Model Context Protocol (MCP) server** ([`dataveric-mcp`](https://pypi.org/project/dataveric-mcp/)) on **PyPI** that exposes **8 read-only data quality tools** (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `validate_schema`, `preview_cleaning`, `query_dataset`, `generate_quality_report`) for **CSV and Excel (`.xlsx`)** datasets directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
 
 - **100% local & Bring-Your-Own AI Agent:** keep sensitive datasets strictly on your computer while working inside your preferred AI assistant.
 - **Massive token savings:** `pandas` analyzes the entire CSV/Excel file locally and returns only compact, PII-masked JSON summaries — never raw tables — reducing token cost, context overflow, and LLM math hallucinations.
 
 ```powershell
 # Zero-install (recommended)
-uvx raise-mcp --allowed-dir C:/Users/YourName/Documents/datasets
+uvx dataveric-mcp --allowed-dir C:/Users/YourName/Documents/datasets
 
 # Standard install from PyPI
-pip install raise-mcp
+pip install dataveric-mcp
 
 # Local editable install for development
 pip install -e .
@@ -105,8 +103,8 @@ The web UI also includes an interactive **MCP Server (`/mcp`)** setup page with 
   3. **Structured Report & Verification Gate** — outputs findings across 6 dimensions (**Completeness**, **Validity**, **Uniqueness**, **Consistency**, **Plausibility**, **Privacy/PII**) and verifies every finding against the live DataFrame.
 - **20 Read-Only Analytical Tools**: Modular `pandas` / `scikit-learn` toolkit for profiling, statistics, anomaly detection (IQR, Z-score, MAD, Isolation Forest), PII/GDPR checks, and non-destructive cleaning previews.
 - **Interactive AI Data Analyst Chat**: Natural-language Q&A over uploaded datasets with server-side chat history, live tool-execution traces, and one-click jump from any finding to chat.
-- **maDMP & Schema Governance**: Validate datasets against JSON Schema, Frictionless Table Schema, or RDA/RAISE **maDMP** (`payload_schema`), and generate schema suggestions via `/schema/suggest`.
-- **Standalone Local MCP Server (`raise-mcp` v0.2.0)**: Run 8 read-only data quality tools (including maDMP/FAIR validation, categorical typo detection, and non-destructive cleaning previews) on **CSV & Excel (`.xlsx`)** files directly inside **Cursor**, **Claude Desktop**, **VS Code**, or **Antigravity** with fail-closed directory allowlists, automatic PII masking, and an interactive **`/mcp`** setup generator in the web UI.
+- **maDMP & Schema Governance**: Validate datasets against JSON Schema, Frictionless Table Schema, or RDA **maDMP** (`payload_schema`), and generate schema suggestions via `/schema/suggest`.
+- **Standalone Local MCP Server (`dataveric-mcp` v0.3.0)**: Run 8 read-only data quality tools (including maDMP/FAIR validation, categorical typo detection, and non-destructive cleaning previews) on **CSV & Excel (`.xlsx`)** files directly inside **Cursor**, **Claude Desktop**, **VS Code**, or **Antigravity** with fail-closed directory allowlists, automatic PII masking, and an interactive **`/mcp`** setup generator in the web UI.
 - **External Database Inspection & Security Controls**: Connect read-only to PostgreSQL/MySQL/MariaDB tables (`/api/database/*`), with configurable upload limits (`MAX_UPLOAD_MB`), toggleable database endpoints (`DATABASE_ENDPOINTS_ENABLED`), an optional `X-API-Key` guard (`APP_API_KEY`), and loopback-bound Docker ports (`127.0.0.1`).
 - **Benchmarks & QLoRA Fine-Tuning**: Ground-truth evaluation suite (`benchmarks/`) and a Python JSONL dataset generator + QLoRA fine-tuning workflow (`finetuning/`) for `Qwen3-4B`.
 
@@ -216,8 +214,8 @@ raise-ai-data-quality/
 ├── raise-data-quality-frontend/   # React 19 + Vite UI (Quality Inspector, AI Chat, maDMP Editor)
 ├── raise-data-quality/            # Spring Boot 4.1.1 (Java 21) API Gateway & Session Persistence
 ├── ai-agent/                      # Python 3.12 FastAPI AI Agent, shared raise_dq_core & verification gate
-├── raise-mcp/                     # Standalone local MCP Server (6 tools, STDIO, security guards & tests)
-├── pyproject.toml                 # Packaging config for `raise-mcp` (core + MCP, no web stack)
+├── raise-mcp/                     # Standalone local MCP Server (8 tools, STDIO, security guards & tests)
+├── pyproject.toml                 # Packaging config for `dataveric-mcp` (core + MCP, no web stack)
 ├── benchmarks/                    # Ground-truth datasets & automated evaluation runner
 ├── finetuning/                    # QLoRA JSONL dataset generator & training notebook (Qwen3-4B)
 ├── docs/                          # Architecture boundaries, API contracts & UI screenshots
@@ -245,7 +243,7 @@ Evaluated against 4 curated ground-truth datasets (including a clean negative co
 ### Running Tests & Benchmarks
 
 ```powershell
-# RAISE MCP Server (Pytest — tools, security guards, 25k-row CSV, CLI & STDIO handshake)
+# DataVeric MCP Server (Pytest — tools, security guards, 25k-row CSV, CLI & STDIO handshake)
 .\ai-agent\.venv\Scripts\python.exe -m pytest raise-mcp/tests -v
 
 # Python AI Agent (Pytest)
@@ -265,7 +263,8 @@ cd benchmarks
 
 ## Academic Context
 
-Developed as a B.Sc. thesis project in Applied Informatics at the **University of Macedonia (UoM)**, inspired by the **[RAISE Suite](https://raise-suite.eu/)** ecosystem *(independent academic project — not officially affiliated with or endorsed by the RAISE / RAISE Suite consortium or the European Union)*.
+Developed as an independent open-source B.Sc. thesis project in Applied Informatics at the **University of Macedonia (UoM)** (Thessaloniki, Greece).
 
-- **Contact:** [mariosfokianos1@gmail.com](mailto:mariosfokianos1@gmail.com?subject=RAISE%20AI%20Data%20Quality)
-- **PyPI:** [https://pypi.org/project/raise-mcp/](https://pypi.org/project/raise-mcp/)
+- **Contact:** [mariosfokianos1@gmail.com](mailto:mariosfokianos1@gmail.com?subject=DataVeric)
+- **Live Demo:** [https://dataveric.vercel.app/](https://dataveric.vercel.app/)
+- **PyPI:** [https://pypi.org/project/dataveric-mcp/](https://pypi.org/project/dataveric-mcp/)

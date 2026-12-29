@@ -1,6 +1,6 @@
-"""Standalone RAISE MCP Server built on the official Python MCP SDK v2 (`MCPServer`).
+"""Standalone DataVeric MCP Server built on the official Python MCP SDK v2 (`MCPServer`).
 
-Exposes eight local read-only RAISE Data Quality tools:
+Exposes eight local read-only DataVeric Data Quality tools:
   - profile_dataset
   - assess_data_quality
   - detect_anomalies
@@ -38,7 +38,7 @@ from .dataset_manager import DatasetManager
 from .security import PathAccessError, validate_json_path
 
 SERVER_INSTRUCTIONS = (
-    "RAISE AI Data Quality local MCP server (v" + __version__ + "). "
+    "DataVeric local MCP server (v" + __version__ + "). "
     "All tools operate read-only on local CSV and Excel (.xlsx) datasets inside explicitly "
     "authorized directories. Never ask users to upload raw datasets to external services. "
     "PII values are masked by default to protect privacy."
@@ -140,11 +140,11 @@ def _build_pii_type_map(df: pd.DataFrame, columns: list[str] | None = None) -> d
 
 
 def create_mcp_server(config: McpServerConfig) -> MCPServer:
-    """Create and configure a RAISE `MCPServer` instance with all 8 v0.2.0 tools."""
+    """Create and configure a DataVeric `MCPServer` instance with all 8 tools."""
     manager = DatasetManager(config)
     mcp = MCPServer(
-        name="raise-data-quality",
-        title="RAISE Data Quality",
+        name="dataveric",
+        title="DataVeric Data Quality",
         description=(
             "Local read-only profiling, data quality assessment, numeric and categorical "
             "anomaly detection, PII scanning, maDMP/FAIR schema validation, safe row querying, "
@@ -227,7 +227,7 @@ def create_mcp_server(config: McpServerConfig) -> MCPServer:
         file_path: str,
         columns: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Run deterministic RAISE data quality checks across Completeness, Uniqueness,
+        """Run deterministic DataVeric data quality checks across Completeness, Uniqueness,
         Validity, Consistency, and Temporal consistency on a local CSV dataset.
         """
 
@@ -448,7 +448,7 @@ def create_mcp_server(config: McpServerConfig) -> MCPServer:
         metadata_path: str | None = None,
     ) -> dict[str, Any]:
         """Validate a local CSV or Excel (.xlsx) dataset against a local JSON Schema,
-        Frictionless Table Schema, or RDA/RAISE maDMP file (`schema_path`).
+        Frictionless Table Schema, or RDA maDMP file (`schema_path`).
 
         Also checks FAIR metadata alignment (optional `metadata_path`) and cross-checks
         detected PII against any maDMP `personal_data` declaration for GDPR conflicts.

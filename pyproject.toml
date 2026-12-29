@@ -3,15 +3,15 @@ requires = ["setuptools>=77.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "raise-mcp"
-version = "0.2.1"
-description = "Local Model Context Protocol (MCP) server exposing RAISE AI Data Quality analysis tools"
+name = "dataveric-mcp"
+version = "0.3.0"
+description = "Local Model Context Protocol (MCP) server exposing DataVeric AI data quality analysis tools"
 readme = "raise-mcp/README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Marios Fok" }]
 requires-python = ">=3.10"
-keywords = ["mcp", "data-quality", "pandas", "raise", "research-data", "anomaly-detection", "pii"]
+keywords = ["mcp", "data-quality", "pandas", "dataveric", "research-data", "anomaly-detection", "pii"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -37,12 +37,12 @@ ml = ["scikit-learn>=1.5.0"]
 dev = ["pytest>=8.2.0"]
 
 [project.scripts]
-# Registers the `raise-mcp` CLI command launched by Cursor, Claude Desktop, and VS Code.
-raise-mcp = "raise_mcp.cli:main"
+# Registers the `dataveric-mcp` CLI command launched by Cursor, Claude Desktop, VS Code, and Antigravity.
+dataveric-mcp = "raise_mcp.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/mariosfok/raise-ai-data-quality"
-Repository = "https://github.com/mariosfok/raise-ai-data-quality"
+Homepage = "https://github.com/mariosfok/dataveric"
+Repository = "https://github.com/mariosfok/dataveric"
 
 [tool.setuptools]
 packages = ["raise_dq_core", "raise_dq_core.tools", "raise_mcp"]

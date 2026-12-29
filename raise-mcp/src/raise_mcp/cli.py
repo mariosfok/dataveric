@@ -1,4 +1,4 @@
-"""CLI entrypoint for launching the RAISE MCP Server over STDIO."""
+"""CLI entrypoint for launching the DataVeric MCP Server over STDIO."""
 
 from __future__ import annotations
 
@@ -23,10 +23,10 @@ def configure_stderr_logging() -> None:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse command-line options for the local RAISE MCP Server."""
+    """Parse command-line options for the local DataVeric MCP Server."""
     parser = argparse.ArgumentParser(
-        prog="raise-mcp",
-        description="Run the standalone RAISE Data Quality MCP Server (STDIO transport).",
+        prog="dataveric-mcp",
+        description="Run the standalone DataVeric Data Quality MCP Server (STDIO transport).",
     )
     parser.add_argument(
         "--allowed-dir",
@@ -58,15 +58,15 @@ def main(argv: list[str] | None = None) -> None:
         allowed_dirs=args.allowed_dirs,
         max_file_mb=args.max_file_mb,
     )
-    logger = logging.getLogger("raise.mcp")
+    logger = logging.getLogger("dataveric.mcp")
     if not config.allowed_dirs:
         logger.warning(
             "No allowed directories configured; all file access will be denied until "
-            "--allowed-dir or RAISE_MCP_ALLOWED_DIRS is set."
+            "--allowed-dir or DATAVERIC_MCP_ALLOWED_DIRS is set."
         )
     else:
         logger.info(
-            "Starting RAISE MCP Server v%s with %d allowed dir(s), max_file_mb=%s",
+            "Starting DataVeric MCP Server v%s with %d allowed dir(s), max_file_mb=%s",
             __version__,
             len(config.allowed_dirs),
             config.max_file_mb,

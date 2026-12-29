@@ -298,7 +298,7 @@ export default function DatasetUpload() {
     <main className="upload-page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">[ ai_data_quality · madmp_schema_builder ]</span>
+          <span className="eyebrow">[ dataveric · madmp_schema_builder ]</span>
           <h1>maDMP <span className="text-grad">Schema Generator</span></h1>
           <p>
             Infer validation rules from your CSV, customize required fields and
@@ -311,15 +311,14 @@ export default function DatasetUpload() {
       <aside className="demo-privacy-notice" aria-label="Public demo privacy notice">
         <span className="demo-privacy-badge">Public Academic Demo · UoM Thesis</span>
         <p>
-          Independent academic project inspired by the RAISE Suite (not officially affiliated with
-          the RAISE consortium). Please upload <strong>sample or synthetic CSVs only</strong> — do
+          DataVeric public demo. Please upload <strong>sample or synthetic CSVs only</strong> — do
           not upload real personal or confidential data. Datasets are processed via cloud services
           (Render, Neon, Groq) and automatically expire after 30 minutes of inactivity. For{' '}
           <strong>100% local, private analysis</strong> on your own machine, connect the{' '}
-          <Link to="/mcp">RAISE MCP Server</Link> in Cursor, Claude Desktop, VS Code, or Antigravity
+          <Link to="/mcp">DataVeric MCP Server</Link> in Cursor, Claude Desktop, VS Code, or Antigravity
           — or self-host the full web stack with{' '}
           <a
-            href="https://github.com/mariosfok/raise-ai-data-quality"
+            href="https://github.com/mariosfok/dataveric"
             target="_blank"
             rel="noreferrer"
           >

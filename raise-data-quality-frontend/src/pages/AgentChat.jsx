@@ -59,7 +59,7 @@ export default function AgentChat() {
       <div className="chat-empty-page">
         <div className="chat-empty-card">
           <RobotIcon variant="avatar" size={48} />
-          <span className="eyebrow">[ ai_data_quality · ai_analyst_chat ]</span>
+          <span className="eyebrow">[ dataveric · ai_analyst_chat ]</span>
           <h1>No active <span className="text-grad">dataset session</span></h1>
           <p className="agent-muted">
             Upload a CSV (and optional maDMP) in the Quality Inspector first.

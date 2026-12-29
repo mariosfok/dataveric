@@ -34,11 +34,11 @@ const CLIENTS = [
     rootKey: 'mcpServers',
     includeTypeStdio: false,
     fileHint: '~/.gemini/config/mcp_config.json',
-    note: 'Inspect the connected server and its 6 tools under Additional Options (...) → MCP Servers.',
+    note: 'Inspect the connected server and its 8 tools under Additional Options (...) → MCP Servers.',
   },
 ];
 
-// Eight read-only local tools exposed by the raise-mcp Python package (v0.2.0)
+// Eight read-only local tools exposed by the dataveric-mcp Python package (v0.3.0)
 const MCP_TOOLS = [
   {
     name: 'profile_dataset',
@@ -68,7 +68,7 @@ const MCP_TOOLS = [
     name: 'validate_schema',
     tag: 'maDMP / FAIR',
     description:
-      'Validates CSV/Excel datasets against RDA/RAISE maDMP, JSON Schema, or Frictionless specs and flags GDPR conflicts.',
+      'Validates CSV/Excel datasets against RDA maDMP, JSON Schema, or Frictionless specs and flags GDPR conflicts.',
   },
   {
     name: 'preview_cleaning',
@@ -119,20 +119,20 @@ function buildClientConfig(client, method, datasetDirsInput, maxFileMb) {
 
   if (method === 'uvx') {
     serverConfig.command = 'uvx';
-    serverConfig.args = ['raise-mcp', ...dirArgs];
+    serverConfig.args = ['dataveric-mcp', ...dirArgs];
   } else {
-    serverConfig.command = 'raise-mcp';
+    serverConfig.command = 'dataveric-mcp';
     serverConfig.args = dirArgs;
   }
 
   serverConfig.env = {
-    RAISE_MCP_MAX_FILE_MB: String(maxFileMb),
+    DATAVERIC_MCP_MAX_FILE_MB: String(maxFileMb),
   };
 
   return JSON.stringify(
     {
       [client.rootKey]: {
-        'raise-data-quality': serverConfig,
+        dataveric: serverConfig,
       },
     },
     null,
@@ -178,17 +178,17 @@ export default function McpConnect() {
       {
         id: 'audit',
         label: 'Full Quality Audit',
-        text: `Analyze ${primaryDir}/research_dataset.csv using RAISE. Identify data quality issues, detect anomalies, check for PII, and generate a comprehensive report.`,
+        text: `Analyze ${primaryDir}/research_dataset.csv using DataVeric. Identify data quality issues, detect anomalies, check for PII, and generate a comprehensive report.`,
       },
       {
         id: 'anomalies',
         label: 'Anomaly Investigation',
-        text: `Run IQR and Modified Z-score anomaly detection on ${primaryDir}/research_dataset.csv with RAISE and explain which rows stand out.`,
+        text: `Run IQR and Modified Z-score anomaly detection on ${primaryDir}/research_dataset.csv with DataVeric and explain which rows stand out.`,
       },
       {
         id: 'pii',
         label: 'Pre-Publish PII Check',
-        text: `Check ${primaryDir}/research_dataset.csv for any personally identifiable information (emails, phones, IBANs, identifiers) using RAISE before I share it.`,
+        text: `Check ${primaryDir}/research_dataset.csv for any personally identifiable information (emails, phones, IBANs, identifiers) using DataVeric before I share it.`,
       },
     ],
     [primaryDir]
@@ -215,7 +215,7 @@ export default function McpConnect() {
           Connect via <span className="mcp-title-grad">MCP (Local)</span>
         </h1>
         <p className="mcp-subtitle">
-          Run this project&apos;s deterministic data quality engine directly inside Cursor, Claude
+          Run DataVeric&apos;s deterministic data quality engine directly inside Cursor, Claude
           Desktop, VS Code, or Antigravity. No Docker, database, or cloud uploads required.
         </p>
         <div className="mcp-badges">
@@ -291,7 +291,7 @@ export default function McpConnect() {
                 aria-label="Allowed dataset directory paths (comma-separated)"
               />
               <span className="mcp-presets">
-                For security, raise-mcp can only read CSV and Excel files inside listed folders. Separate multiple
+                For security, dataveric-mcp can only read CSV and Excel files inside listed folders. Separate multiple
                 folders with commas.
               </span>
               <div className="mcp-presets">
@@ -333,7 +333,7 @@ export default function McpConnect() {
                 <option value="50">Max 50 MB</option>
                 <option value="100">Max 100 MB</option>
               </select>
-              <span className="mcp-presets">RAISE_MCP_MAX_FILE_MB</span>
+              <span className="mcp-presets">DATAVERIC_MCP_MAX_FILE_MB</span>
             </div>
           </div>
         </div>
@@ -346,13 +346,13 @@ export default function McpConnect() {
               Install the package once
             </span>
             <div className="mcp-install-bar">
-              <code>pip install raise-mcp</code>
+              <code>pip install dataveric-mcp</code>
               <button
                 type="button"
                 className={`mcp-copy-btn mcp-copy-btn--ghost ${
                   copiedKey === 'pip' ? 'is-copied' : ''
                 }`}
-                onClick={() => handleCopy('pip', 'pip install raise-mcp')}
+                onClick={() => handleCopy('pip', 'pip install dataveric-mcp')}
               >
                 {copiedKey === 'pip' ? 'Copied!' : 'Copy command'}
               </button>

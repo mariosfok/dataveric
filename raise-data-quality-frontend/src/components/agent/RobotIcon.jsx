@@ -1,5 +1,5 @@
 /**
- * Minimal vector illustrations for RAISE AI in three compact variants:
+ * Minimal vector illustrations for DataVeric AI in three compact variants:
  *  - "waving": full robot with 3 stacked data disks & waving arm (Overview banner)
  *  - "peeking": head + two tiny hands gripping the top edge of the floating FAB button
  *  - "avatar": circular badge with mini robot head (chat header)

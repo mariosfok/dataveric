@@ -461,7 +461,7 @@ export default function VerificationGate({ onStatsUpdate }) {
   };
 
   return (
-    <div className="gate-stage" aria-label="Live RAISE data verification visualization">
+    <div className="gate-stage" aria-label="Live DataVeric data verification visualization">
       {/* Top technical HUD bar showing active dataset and pipeline phases */}
       <div className="gate-hud">
         <div className="gate-hud-left">

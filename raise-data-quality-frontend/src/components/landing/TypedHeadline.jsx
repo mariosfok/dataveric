@@ -4,7 +4,7 @@ import useReducedMotion from '../../hooks/useReducedMotion';
 // Tokenized command line: required --data first, optional [--plan maDMP.json] in brackets
 const COMMAND_TOKENS = [
   { text: '$ ', cls: 'tok-prompt' },
-  { text: 'raise verify ', cls: 'tok-cmd' },
+  { text: 'dataveric verify ', cls: 'tok-cmd' },
   { text: '--data ', cls: 'tok-flag' },
   { text: 'clinical_trial.csv ', cls: 'tok-verified' },
   { text: '[', cls: 'tok-plain' },

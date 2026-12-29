@@ -11,7 +11,7 @@ const MINI_QUICK_PROMPTS = [
 ];
 
 /**
- * Floating bottom-right RAISE AI launcher and compact chat panel for Quality Inspector (/agent).
+ * Floating bottom-right DataVeric AI launcher and compact chat panel for Quality Inspector (/agent).
  * Shares the exact same session and conversation with the full AI Chat page (/agent/chat).
  */
 export default function FloatingChatWidget() {
@@ -43,18 +43,18 @@ export default function FloatingChatWidget() {
 
   return (
     <div className="floating-chat-root">
-      {/* Compact chat popover styled to match the RAISE AI card design */}
+      {/* Compact chat popover styled to match the DataVeric AI card design */}
       {isOpen && (
         <div
           className="floating-chat-panel"
           role="dialog"
-          aria-label="RAISE AI Chat"
+          aria-label="DataVeric AI Chat"
         >
           <div className="floating-chat-header">
             <div className="floating-chat-title">
               <RobotIcon variant="avatar" size={36} />
               <div>
-                <strong>RAISE AI</strong>
+                <strong>DataVeric AI</strong>
                 <span className={`floating-chat-sub ${session ? 'is-online' : ''}`}>
                   {session ? `Online · ${session.filename}` : 'Online'}
                 </span>
@@ -103,7 +103,7 @@ export default function FloatingChatWidget() {
               <div className="floating-chat-empty">
                 <p>
                   Upload a CSV dataset or connect a database table above to
-                  start chatting with <strong>RAISE AI</strong>.
+                  start chatting with <strong>DataVeric AI</strong>.
                 </p>
               </div>
             ) : messages.length === 0 ? (
@@ -174,7 +174,7 @@ export default function FloatingChatWidget() {
         </div>
       )}
 
-      {/* Bottom-right launcher: floating Ask RAISE AI pill button */}
+      {/* Bottom-right launcher: floating Ask DataVeric AI pill button */}
       <div className="floating-chat-launcher">
         <div className={`floating-chat-fab-wrap ${isOpen ? 'is-open' : ''}`}>
           {/* Sleek futuristic command pill with avatar inside (no peeking robot overhang) */}
@@ -183,7 +183,7 @@ export default function FloatingChatWidget() {
             className={`floating-chat-fab ${isOpen ? 'is-open' : ''}`}
             onClick={handleToggle}
             aria-expanded={isOpen}
-            aria-label={isOpen ? 'Close RAISE AI' : 'Ask RAISE AI'}
+            aria-label={isOpen ? 'Close DataVeric AI' : 'Ask DataVeric AI'}
           >
             {isOpen ? (
               /* Close icon when the popover is open */
@@ -192,13 +192,13 @@ export default function FloatingChatWidget() {
                 <line x1="18" y1="6" x2="6" y2="18" />
               </svg>
             ) : (
-              /* Mini RAISE AI avatar framed inside the left side of the pill */
+              /* Mini DataVeric AI avatar framed inside the left side of the pill */
               <span className="floating-chat-avatar" aria-hidden="true">
                 <RobotIcon variant="avatar" size={34} />
               </span>
             )}
             <span className="floating-chat-fab-label">
-              {isOpen ? 'Close Chat' : 'Ask RAISE AI'}
+              {isOpen ? 'Close Chat' : 'Ask DataVeric AI'}
             </span>
             {/* Status dot when idle/active, or message counter badge when messages exist */}
             {!isOpen && (
