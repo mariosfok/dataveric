@@ -199,7 +199,7 @@ export default function AiAgent() {
     <div className="agent-page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">[ raise_suite · quality_inspector ]</span>
+          <span className="eyebrow">[ ai_data_quality · quality_inspector ]</span>
           <h1>maDMP &amp; Dataset <span className="text-grad">Quality Inspector</span></h1>
           <p>
             Upload a CSV dataset and optional maDMP / metadata to verify what
@@ -212,7 +212,8 @@ export default function AiAgent() {
       <aside className="demo-privacy-notice" aria-label="Public demo privacy notice">
         <span className="demo-privacy-badge">Public Academic Demo · UoM Thesis</span>
         <p>
-          Inspired by the RAISE Suite. Please upload <strong>sample or synthetic CSVs only</strong> — do
+          Independent academic project inspired by the RAISE Suite (not officially affiliated with
+          the RAISE consortium). Please upload <strong>sample or synthetic CSVs only</strong> — do
           not upload real personal or confidential data. Datasets are processed via cloud services
           (Render, Neon, Groq) and automatically expire after 30 minutes of inactivity. For{' '}
           <strong>100% local, private analysis</strong> on your own machine, connect the{' '}

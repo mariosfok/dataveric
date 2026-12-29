@@ -175,7 +175,7 @@ export default function Dashboard() {
       {/* ---------- HERO ---------- */}
       <header className="ov-hero">
         <div className="ov-hero-copy">
-          <span className="ov-kicker">[ raise_suite · data_quality ]</span>
+          <span className="ov-kicker">[ ai_data_quality · uom_thesis ]</span>
           <h1>
             Research data you can <span className="ov-grad">actually trust.</span>
           </h1>
@@ -299,17 +299,18 @@ export default function Dashboard() {
               must be verified before analysis.
             </p>
             <p className="ov-note">
-              RAISE AI Data Quality does not implement the whole RAISE Suite. It is a
-              complementary Data Quality assessment and governance tool that supports this vision.
+              RAISE AI Data Quality is an independent academic B.Sc. thesis project inspired by the
+              RAISE Suite vision. It is not officially affiliated with or endorsed by the RAISE /
+              RAISE Suite consortium or the European Union.
             </p>
             <div className="ov-actions ov-mcp-actions">
               <a
-                href="https://raise-science.eu/"
+                href="https://raise-suite.eu/"
                 target="_blank"
                 rel="noreferrer"
                 className="ov-btn ov-btn--ghost"
               >
-                Visit RAISE Suite (raise-science.eu) <span aria-hidden="true">↗</span>
+                Visit RAISE Suite (raise-suite.eu) <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
@@ -538,6 +539,12 @@ export default function Dashboard() {
             GitHub
           </a>
         </nav>
+        {/* Non-affiliation disclaimer clarifying this is an independent thesis project */}
+        <p className="ov-footer-disclaimer">
+          Independent academic B.Sc. thesis at the University of Macedonia, inspired by the RAISE
+          Suite ecosystem. Not an official product of, nor affiliated with or endorsed by, the
+          RAISE / RAISE Suite consortium or the European Union.
+        </p>
       </footer>
     </div>
   );

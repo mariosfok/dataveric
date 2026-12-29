@@ -215,7 +215,7 @@ export default function McpConnect() {
           Connect via <span className="mcp-title-grad">MCP (Local)</span>
         </h1>
         <p className="mcp-subtitle">
-          Run RAISE&apos;s deterministic data quality engine directly inside Cursor, Claude
+          Run this project&apos;s deterministic data quality engine directly inside Cursor, Claude
           Desktop, VS Code, or Antigravity. No Docker, database, or cloud uploads required.
         </p>
         <div className="mcp-badges">
@@ -291,7 +291,7 @@ export default function McpConnect() {
                 aria-label="Allowed dataset directory paths (comma-separated)"
               />
               <span className="mcp-presets">
-                For security, RAISE can only read CSVs inside listed folders. Separate multiple
+                For security, raise-mcp can only read CSV and Excel files inside listed folders. Separate multiple
                 folders with commas.
               </span>
               <div className="mcp-presets">

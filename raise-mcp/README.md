@@ -2,6 +2,8 @@
 
 A standalone, **local-first** Model Context Protocol (MCP) server that exposes **RAISE AI Data Quality** analytical tools directly to AI clients such as **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity**.
 
+> **Disclaimer:** Independent academic B.Sc. thesis project (University of Macedonia), inspired by the RAISE Suite ecosystem. Not an official package of, nor affiliated with or endorsed by, the RAISE / RAISE Suite consortium or the European Union.
+
 - **100% local processing:** reads CSV and Excel (`.xlsx`) datasets directly from your computer using `pandas` and the shared `raise_dq_core` library.
 - **No cloud or web stack required:** does not need Spring Boot, PostgreSQL, Docker, FastAPI, or external LLM API keys.
 - **Privacy & security by default:** fail-closed directory allowlist (`--allowed-dir`), path traversal protection, read-only access, file size limits, paginated row querying, and automatic PII masking.

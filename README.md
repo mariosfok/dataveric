@@ -1,6 +1,6 @@
 # RAISE AI Data Quality
 
-> Autonomous AI-powered **Data Quality Assessment**, **Interactive Data Analyst Chat**, and **FAIR / maDMP Schema Governance** for the **RAISE Suite** — combining deterministic Python analytics with local OpenAI-compatible LLMs and row-level verification.
+> Autonomous AI-powered **Data Quality Assessment**, **Interactive Data Analyst Chat**, and **FAIR / maDMP Schema Governance** inspired by the **RAISE Suite** ecosystem — combining deterministic Python analytics with local OpenAI-compatible LLMs and row-level verification.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://raise-ai-data-quality.vercel.app/)
 [![PyPI](https://img.shields.io/pypi/v/raise-mcp?label=PyPI%20raise-mcp&color=0b6e75)](https://pypi.org/project/raise-mcp/)
@@ -17,15 +17,17 @@
 > **PyPI Package:** [raise-mcp](https://pypi.org/project/raise-mcp/) (`uvx raise-mcp` / `pip install raise-mcp`)  
 > *Hosted on Vercel + Render (Free Tier) + Groq. The first request may take ~30–60s to wake the backend up. Please use sample or non-sensitive datasets in the public demo. For 100% local, private analysis on your own machine, connect the [RAISE MCP Server (`raise-mcp`)](docs/MCP_GUIDE.md) directly to Cursor, Claude Desktop, VS Code, or Antigravity — or self-host the full web stack with Docker + LM Studio.*
 
+> **Disclaimer:** Independent academic B.Sc. thesis project at the University of Macedonia (UoM), inspired by the Horizon Europe RAISE Suite ecosystem. This web application and the `raise-mcp` PyPI package are **not** official products of, nor affiliated with or endorsed by, the RAISE / RAISE Suite consortium or the European Union.
+
 ---
 
 ## Overview
 
-**RAISE AI Data Quality** is a full-stack, containerized data quality evaluation platform built for research datasets within the **RAISE Suite** ecosystem. It pairs deterministic `pandas` / `scikit-learn` tools with a local OpenAI-compatible LLM (via **LM Studio**) so sensitive tabular datasets can be audited without leaving the local environment.
+**RAISE AI Data Quality** is a full-stack, containerized data quality evaluation platform built for research datasets inspired by the **RAISE Suite** ecosystem. It pairs deterministic `pandas` / `scikit-learn` tools with a local OpenAI-compatible LLM (via **LM Studio**) so sensitive tabular datasets can be audited without leaving the local environment.
 
 To prevent LLM hallucinations, every AI-generated finding passes through a **row-level DataFrame verification gate** (`verify_findings`) that checks reported row indices and cell values against the live dataset before returning results to the user.
 
-**About RAISE Suite:** [RAISE](https://raise-science.eu/) (*Research Analysis Identifier System*) is an EU-funded Horizon Europe / EOSC open-science ecosystem that shifts research from merely downloading raw files to sending processing algorithms directly to FAIR, processing-ready datasets. This platform serves as a pre-processing Data Quality Gate and maDMP governance assistant aligned with that vision.
+**About RAISE Suite:** [RAISE](https://raise-science.eu/) and [RAISE Suite](https://raise-suite.eu/) (*Research Analysis Identifier System*) form an EU-funded Horizon Europe / EOSC open-science ecosystem that shifts research from merely downloading raw files to sending processing algorithms directly to FAIR, processing-ready datasets. This platform serves as a pre-processing Data Quality Gate and maDMP governance assistant aligned with that vision.
 
 ### How It Works
 
@@ -73,7 +75,7 @@ flowchart TD
 
 ### RAISE MCP Server (Cursor / Claude Desktop / VS Code / Antigravity)
 
-In addition to the web application, RAISE publishes a standalone local **Model Context Protocol (MCP) server** ([`raise-mcp`](https://pypi.org/project/raise-mcp/)) on **PyPI** that exposes **8 read-only data quality tools** (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `validate_schema`, `preview_cleaning`, `query_dataset`, `generate_quality_report`) for **CSV and Excel (`.xlsx`)** datasets directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
+In addition to the web application, this project also publishes an independent standalone local **Model Context Protocol (MCP) server** ([`raise-mcp`](https://pypi.org/project/raise-mcp/)) on **PyPI** that exposes **8 read-only data quality tools** (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `validate_schema`, `preview_cleaning`, `query_dataset`, `generate_quality_report`) for **CSV and Excel (`.xlsx`)** datasets directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
 
 - **100% local & Bring-Your-Own AI Agent:** keep sensitive datasets strictly on your computer while working inside your preferred AI assistant.
 - **Massive token savings:** `pandas` analyzes the entire CSV/Excel file locally and returns only compact, PII-masked JSON summaries — never raw tables — reducing token cost, context overflow, and LLM math hallucinations.
@@ -263,7 +265,7 @@ cd benchmarks
 
 ## Academic Context
 
-Developed as a B.Sc. thesis project in Applied Informatics at the **University of Macedonia (UoM)** for the **[RAISE Suite](https://raise-science.eu/)**.
+Developed as a B.Sc. thesis project in Applied Informatics at the **University of Macedonia (UoM)**, inspired by the **[RAISE Suite](https://raise-suite.eu/)** ecosystem *(independent academic project — not officially affiliated with or endorsed by the RAISE / RAISE Suite consortium or the European Union)*.
 
 - **Contact:** [mariosfokianos1@gmail.com](mailto:mariosfokianos1@gmail.com?subject=RAISE%20AI%20Data%20Quality)
 - **PyPI:** [https://pypi.org/project/raise-mcp/](https://pypi.org/project/raise-mcp/)

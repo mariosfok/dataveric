@@ -2,6 +2,8 @@
 
 Use **RAISE AI Data Quality** tools directly inside **Cursor**, **Claude Desktop**, or **VS Code** — completely locally, without uploading datasets to the cloud or running the web application stack.
 
+> **Disclaimer:** Independent academic B.Sc. thesis project (University of Macedonia), inspired by the RAISE Suite ecosystem. Not an official package of, nor affiliated with or endorsed by, the RAISE / RAISE Suite consortium or the European Union.
+
 ---
 
 ## 1. What Is MCP?
@@ -9,13 +11,13 @@ Use **RAISE AI Data Quality** tools directly inside **Cursor**, **Claude Desktop
 The **Model Context Protocol (MCP)** is an open standard that lets AI assistants connect to trusted, external tools on your computer. Think of it as **"USB-C for AI tools"**:
 
 - Without MCP, asking an AI assistant to inspect a dataset means either uploading the raw CSV to a cloud chat window (risky for sensitive research data and impractical for large files) or letting the model write ad-hoc code from scratch.
-- With MCP, your AI client automatically starts a lightweight local tool server (`raise-mcp`) over **STDIO** (`stdin`/`stdout`), calls RAISE's verified `pandas` algorithms directly on your machine, and receives only compact, structured JSON results.
+- With MCP, your AI client automatically starts a lightweight local tool server (`raise-mcp`) over **STDIO** (`stdin`/`stdout`), calls verified local `pandas` algorithms directly on your machine, and receives only compact, structured JSON results.
 
 ---
 
 ## 2. What RAISE MCP Does
 
-`raise-mcp` exposes the core deterministic data quality engine of RAISE (`raise_dq_core`) as **8 read-only MCP tools** supporting both **CSV** and **Excel (`.xlsx`)**:
+`raise-mcp` exposes the core deterministic data quality engine of this project (`raise_dq_core`) as **8 read-only MCP tools** supporting both **CSV** and **Excel (`.xlsx`)**:
 
 ```text
 Cursor / Claude Desktop / VS Code (MCP Client)
@@ -33,7 +35,7 @@ Cursor / Claude Desktop / VS Code (MCP Client)
 Key properties:
 
 - **Zero web-stack dependencies:** does not require Spring Boot, PostgreSQL, Neon, Render, Docker, React, FastAPI, or LM Studio.
-- **No duplicate logic:** reuses the exact same Python analysis modules (`ai-agent/raise_dq_core/`) as the RAISE web platform.
+- **No duplicate logic:** reuses the exact same Python analysis modules (`ai-agent/raise_dq_core/`) as the web application.
 - **Privacy by default:** files stay on your computer, raw datasets are never uploaded, and potential PII values (emails, phone numbers, IBANs, IPv4 addresses, personal identifiers) are automatically masked before results are returned to the AI client.
 
 ---
