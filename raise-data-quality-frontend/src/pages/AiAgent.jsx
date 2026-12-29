@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAgentSession } from '../context/AgentSessionContext';
 import { connectDatabase } from '../api/agentApi';
 import {
@@ -214,8 +214,10 @@ export default function AiAgent() {
         <p>
           Inspired by the RAISE Suite. Please upload <strong>sample or synthetic CSVs only</strong> — do
           not upload real personal or confidential data. Datasets are processed via cloud services
-          (Render, Neon, Groq) and automatically expire after 30 minutes of inactivity. For 100%
-          offline GDPR execution, self-host with{' '}
+          (Render, Neon, Groq) and automatically expire after 30 minutes of inactivity. For{' '}
+          <strong>100% local, private analysis</strong> on your own machine, connect the{' '}
+          <Link to="/mcp">RAISE MCP Server</Link> in Cursor, Claude Desktop, VS Code, or Antigravity
+          — or self-host the full web stack with{' '}
           <a
             href="https://github.com/mariosfok/raise-ai-data-quality"
             target="_blank"
