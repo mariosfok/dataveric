@@ -28,6 +28,8 @@ EXPECTED_TOOLS = {
     "detect_pii",
     "query_dataset",
     "generate_quality_report",
+    "validate_schema",
+    "preview_cleaning",
 }
 
 
@@ -203,10 +205,17 @@ def test_csv_encoding_quoted_headers_and_read_only_guarantee(tmp_path: Path):
     col_names = [col["column"] for col in quoted_profile["columns"]]
     assert col_names == ["Last, First", "Score"]
 
-    # Confirm all 6 tools never modify the CSV bytes or mtime on disk.
+    # Confirm all 6 file-only tools never modify the CSV bytes or mtime on disk.
     raw_before = quoted_csv.read_bytes()
     mtime_before = quoted_csv.stat().st_mtime_ns
-    for tool_name in EXPECTED_TOOLS:
+    for tool_name in (
+        "profile_dataset",
+        "assess_data_quality",
+        "detect_anomalies",
+        "detect_pii",
+        "query_dataset",
+        "generate_quality_report",
+    ):
         _call_json(server, tool_name, {"file_path": str(quoted_csv)})
     assert quoted_csv.read_bytes() == raw_before
     assert quoted_csv.stat().st_mtime_ns == mtime_before
@@ -224,8 +233,8 @@ def test_path_edge_cases_and_symlink_escape(tmp_path: Path, monkeypatch):
     secret_csv = secret_dir / "secret.csv"
     secret_csv.write_text("id,val\n1,99\n", encoding="utf-8")
 
-    xlsx_file = allowed_dir / "sheet.xlsx"
-    xlsx_file.write_bytes(b"placeholder")
+    docx_file = allowed_dir / "notes.docx"
+    docx_file.write_bytes(b"placeholder")
 
     server = _make_server((allowed_dir,))
 
@@ -245,10 +254,11 @@ def test_path_edge_cases_and_symlink_escape(tmp_path: Path, monkeypatch):
     )
     assert missing_res["error_type"] == "file_not_found"
 
-    # 4. Unsupported .xlsx extension gives clear supported-formats message.
-    xlsx_res = _call_json(server, "profile_dataset", {"file_path": str(xlsx_file)})
-    assert xlsx_res["error_type"] == "invalid_dataset"
-    assert ".csv" in xlsx_res["error"].lower()
+    # 4. Unsupported .docx extension gives clear supported-formats message.
+    docx_res = _call_json(server, "profile_dataset", {"file_path": str(docx_file)})
+    assert docx_res["error_type"] == "invalid_dataset"
+    assert ".csv" in docx_res["error"].lower()
+    assert ".xlsx" in docx_res["error"].lower()
 
     # 5. Symlink escape (use real symlink when OS allows, else simulate Path.resolve).
     link_path = allowed_dir / "escape_link.csv"
@@ -315,6 +325,41 @@ def test_structured_output_contracts_and_client_config_examples():
         payload = _call_json(server, tool_name, {"file_path": iris_path})
         missing = expected_keys - set(payload.keys())
         assert not missing, f"{tool_name} missing keys: {missing}"
+
+    # Verify contract for v0.2.0 tools (validate_schema + preview_cleaning).
+    schema_payload = _call_json(
+        server,
+        "validate_schema",
+        {
+            "file_path": str(BENCHMARKS_DIR / "03_hr_privacy_dups.csv"),
+            "schema_path": str(BENCHMARKS_DIR / "03_hr_privacy_dups.madmp.json"),
+        },
+    )
+    assert {
+        "dataset",
+        "schema_file",
+        "summary",
+        "schema_validation",
+        "fair_metadata",
+        "privacy_compliance",
+    } <= set(schema_payload.keys())
+
+    preview_payload = _call_json(
+        server,
+        "preview_cleaning",
+        {
+            "file_path": iris_path,
+            "column": "Species",
+            "operation": "lowercase",
+        },
+    )
+    assert {
+        "dataset",
+        "non_destructive_guarantee",
+        "rows_changed_count",
+        "before_after_sample",
+        "pii_redacted",
+    } <= set(preview_payload.keys())
 
     # Verify all bundled client config templates are valid JSON referencing `raise-mcp`.
     for filename, root_key in (

@@ -38,7 +38,7 @@ def _call_json(server, tool_name: str, arguments: dict) -> dict:
     return json.loads(result.content[0].text)
 
 
-def test_tool_discovery_exposes_all_six_tools():
+def test_tool_discovery_exposes_all_eight_tools():
     server = _make_server((BENCHMARKS_DIR,))
     tools = asyncio.run(server.list_tools())
 
@@ -50,6 +50,8 @@ def test_tool_discovery_exposes_all_six_tools():
         "detect_pii",
         "query_dataset",
         "generate_quality_report",
+        "validate_schema",
+        "preview_cleaning",
     }
 
     for tool in tools:
@@ -217,6 +219,8 @@ def test_stdio_end_to_end_handshake_and_tool_call():
                     "detect_pii",
                     "query_dataset",
                     "generate_quality_report",
+                    "validate_schema",
+                    "preview_cleaning",
                 }
 
                 call_result = await session.call_tool(
