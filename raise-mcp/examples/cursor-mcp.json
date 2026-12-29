@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "raise-data-quality": {
+      "command": "raise-mcp",
+      "args": [
+        "--allowed-dir",
+        "C:/Users/YourName/Documents/datasets"
+      ],
+      "env": {
+        "RAISE_MCP_MAX_FILE_MB": "50"
+      }
+    }
+  }
+}

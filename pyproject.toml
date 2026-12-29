@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raise-mcp"
+version = "0.1.0"
+description = "Local Model Context Protocol (MCP) server exposing RAISE AI Data Quality analysis tools"
+readme = "raise-mcp/README.md"
+requires-python = ">=3.10"
+keywords = ["mcp", "data-quality", "pandas", "raise", "research-data", "anomaly-detection", "pii"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+# Core runtime stays lightweight and independent from FastAPI, Spring Boot, and databases.
+dependencies = [
+    "mcp>=2.0.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+# Optional extras for future Excel loading, Isolation Forest ML checks, and local testing.
+excel = ["openpyxl>=3.1.0"]
+ml = ["scikit-learn>=1.5.0"]
+dev = ["pytest>=8.2.0"]
+
+[project.scripts]
+# Registers the `raise-mcp` CLI command launched by Cursor, Claude Desktop, and VS Code.
+raise-mcp = "raise_mcp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mariosfok/raise-ai-data-quality"
+Repository = "https://github.com/mariosfok/raise-ai-data-quality"
+
+[tool.setuptools]
+packages = ["raise_dq_core", "raise_dq_core.tools", "raise_mcp"]
+
+[tool.setuptools.package-dir]
+raise_dq_core = "ai-agent/raise_dq_core"
+raise_mcp = "raise-mcp/src/raise_mcp"
