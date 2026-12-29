@@ -106,9 +106,10 @@ const MCP_FLOW_TOOLS = [
 
 const MCP_HIGHLIGHTS = [
   'Your CSV & Excel (.xlsx) files never leave your computer — zero cloud uploads',
-  'Gives your AI agent 8 verified RAISE tools (quality checks, anomalies, maDMP validation, cleaning previews)',
-  'You choose the exact folders the agent is allowed to read (read-only access)',
-  'Personal data (emails, phones, IBANs) is masked automatically before your AI agent sees it',
+  'Massive token savings: pandas analyzes the whole dataset locally and sends your agent only compact JSON summaries — never raw tables',
+  'Lower cost & higher accuracy: deterministic Python calculations prevent context-window overflow and LLM math hallucinations',
+  'Gives your own AI agent 8 verified RAISE tools (quality checks, anomalies, maDMP validation, cleaning previews)',
+  'You choose the exact read-only folders, and personal data (emails, phones, IBANs) is masked automatically',
 ];
 
 export default function Dashboard() {
@@ -311,8 +312,8 @@ export default function Dashboard() {
         id="local-mcp"
         index="05"
         kicker="[ connect_your_ai_agent · mcp ]"
-        title="Use RAISE inside your own AI agent — 100% locally."
-        lead="Don't want to upload sensitive datasets to a website? Connect RAISE directly to the AI assistant you already use (Claude Desktop, Cursor, VS Code, or Antigravity) so your agent can inspect local CSV and Excel files right on your computer."
+        title="Prefer 100% local — or want to use your own AI agent?"
+        lead="Whether you want sensitive datasets to stay strictly on your computer or simply prefer working inside your own AI agent (Claude Desktop, Cursor, VS Code, or Antigravity), connect RAISE via MCP for private, token-efficient analysis."
       >
         <div className="ov-split ov-split--mcp">
           {/* Visual 3-step story showing what happens instead of raw JSON */}
@@ -352,7 +353,7 @@ export default function Dashboard() {
             <div className="ov-mcp-result">
               <span className="ov-mcp-result-dot" aria-hidden="true" />
               <span>
-                <strong>Your agent replies with verified facts</strong> · PII masked (
+                <strong>Compact JSON returned (saves tokens)</strong> · PII masked (
                 <code>e***@***.gr</code>) · Original file untouched
               </span>
             </div>
