@@ -302,6 +302,16 @@ export default function Dashboard() {
               RAISE AI Data Quality does not implement the whole RAISE Suite. It is a
               complementary Data Quality assessment and governance tool that supports this vision.
             </p>
+            <div className="ov-actions ov-mcp-actions">
+              <a
+                href="https://raise-science.eu/"
+                target="_blank"
+                rel="noreferrer"
+                className="ov-btn ov-btn--ghost"
+              >
+                Visit RAISE Suite (raise-science.eu) <span aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
       </OverviewSection>
