@@ -12,6 +12,7 @@ from pathlib import Path
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
+from raise_mcp import __version__
 from raise_mcp.config import McpServerConfig
 from raise_mcp.security import PathAccessError, validate_dataset_path
 from raise_mcp.server import create_mcp_server
@@ -72,7 +73,7 @@ def test_installed_cli_version_and_stdio_without_pythonpath():
         timeout=15,
     )
     assert version_proc.returncode == 0
-    assert "raise-mcp 0.1.0" in version_proc.stdout
+    assert f"raise-mcp {__version__}" in version_proc.stdout
 
     async def _handshake():
         params = StdioServerParameters(
@@ -266,8 +267,8 @@ def test_path_edge_cases_and_symlink_escape(tmp_path: Path, monkeypatch):
     try:
         validate_dataset_path(str(link_path), (allowed_dir,))
         raise AssertionError("Expected PathAccessError for symlink escaping allowed_dir")
-    except PathAccessError:
-        pass
+    except PathAccessError as error:
+        assert "--allowed-dir" in str(error)
 
 
 def test_structured_output_contracts_and_client_config_examples():

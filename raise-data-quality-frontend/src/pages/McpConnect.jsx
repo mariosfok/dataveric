@@ -78,16 +78,23 @@ const MCP_TOOLS = [
   },
 ];
 
-// Normalize Windows backslashes so generated JSON is always valid and cross-platform
-function normalizeDirPath(rawPath) {
-  const trimmed = rawPath.trim();
-  const fallback = 'C:/Users/YourName/Documents/datasets';
-  return (trimmed || fallback).replace(/\\/g, '/').replace(/\/+$/, '');
+// Parse one or more comma-separated folders, normalizing Windows backslashes for valid JSON
+function parseAllowedDirs(rawInput) {
+  const fallback = ['C:/Users/YourName/Documents/datasets'];
+  const parts = rawInput
+    .split(',')
+    .map((entry) => entry.trim().replace(/\\/g, '/').replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (parts.length === 0) {
+    return fallback;
+  }
+  return Array.from(new Set(parts));
 }
 
 // Build the exact JSON configuration object for the selected client and install method
-function buildClientConfig(client, method, datasetDir, maxFileMb) {
-  const cleanDir = normalizeDirPath(datasetDir);
+function buildClientConfig(client, method, datasetDirsInput, maxFileMb) {
+  const allowedDirs = parseAllowedDirs(datasetDirsInput);
   const serverConfig = {};
 
   // VS Code requires an explicit "type": "stdio" field inside each server entry
@@ -95,12 +102,15 @@ function buildClientConfig(client, method, datasetDir, maxFileMb) {
     serverConfig.type = 'stdio';
   }
 
+  // Repeat --allowed-dir once per authorized folder
+  const dirArgs = allowedDirs.flatMap((dir) => ['--allowed-dir', dir]);
+
   if (method === 'uvx') {
     serverConfig.command = 'uvx';
-    serverConfig.args = ['raise-mcp', '--allowed-dir', cleanDir];
+    serverConfig.args = ['raise-mcp', ...dirArgs];
   } else {
     serverConfig.command = 'raise-mcp';
-    serverConfig.args = ['--allowed-dir', cleanDir];
+    serverConfig.args = dirArgs;
   }
 
   serverConfig.env = {
@@ -142,33 +152,34 @@ export default function McpConnect() {
   const [copiedKey, setCopiedKey] = useState('');
 
   const activeClient = CLIENTS.find((c) => c.id === clientId) || CLIENTS[0];
-  const cleanDir = useMemo(() => normalizeDirPath(datasetDir), [datasetDir]);
+  const parsedDirs = useMemo(() => parseAllowedDirs(datasetDir), [datasetDir]);
+  const primaryDir = parsedDirs[0];
 
   const configJson = useMemo(
     () => buildClientConfig(activeClient, method, datasetDir, maxFileMb),
     [activeClient, method, datasetDir, maxFileMb]
   );
 
-  // Dynamic example prompts that reuse the user's configured dataset directory
+  // Dynamic example prompts that reuse the user's primary authorized dataset directory
   const examplePrompts = useMemo(
     () => [
       {
         id: 'audit',
         label: 'Full Quality Audit',
-        text: `Analyze ${cleanDir}/research_dataset.csv using RAISE. Identify data quality issues, detect anomalies, check for PII, and generate a comprehensive report.`,
+        text: `Analyze ${primaryDir}/research_dataset.csv using RAISE. Identify data quality issues, detect anomalies, check for PII, and generate a comprehensive report.`,
       },
       {
         id: 'anomalies',
         label: 'Anomaly Investigation',
-        text: `Run IQR and Modified Z-score anomaly detection on ${cleanDir}/research_dataset.csv with RAISE and explain which rows stand out.`,
+        text: `Run IQR and Modified Z-score anomaly detection on ${primaryDir}/research_dataset.csv with RAISE and explain which rows stand out.`,
       },
       {
         id: 'pii',
         label: 'Pre-Publish PII Check',
-        text: `Check ${cleanDir}/research_dataset.csv for any personally identifiable information (emails, phones, IBANs, identifiers) using RAISE before I share it.`,
+        text: `Check ${primaryDir}/research_dataset.csv for any personally identifiable information (emails, phones, IBANs, identifiers) using RAISE before I share it.`,
       },
     ],
-    [cleanDir]
+    [primaryDir]
   );
 
   async function handleCopy(key, text) {
@@ -264,9 +275,13 @@ export default function McpConnect() {
                 className="mcp-input"
                 value={datasetDir}
                 onChange={(e) => setDatasetDir(e.target.value)}
-                placeholder="C:/Users/YourName/Documents/datasets"
-                aria-label="Allowed dataset directory path"
+                placeholder="C:/Users/YourName/Documents/datasets, C:/Users/YourName/Desktop"
+                aria-label="Allowed dataset directory paths (comma-separated)"
               />
+              <span className="mcp-presets">
+                For security, RAISE can only read CSVs inside listed folders. Separate multiple
+                folders with commas.
+              </span>
               <div className="mcp-presets">
                 <span>Presets:</span>
                 <button
@@ -275,6 +290,15 @@ export default function McpConnect() {
                   onClick={() => setDatasetDir('C:/Users/YourName/Documents/datasets')}
                 >
                   Windows
+                </button>
+                <button
+                  type="button"
+                  className="mcp-preset-btn"
+                  onClick={() =>
+                    setDatasetDir('C:/Users/YourName/Documents/datasets, C:/Users/YourName/Desktop')
+                  }
+                >
+                  Windows (Datasets + Desktop)
                 </button>
                 <button
                   type="button"

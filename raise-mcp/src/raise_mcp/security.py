@@ -37,7 +37,12 @@ def validate_dataset_path(raw_path: str, allowed_dirs: tuple[Path, ...]) -> Path
     # Confirm the resolved target sits inside at least one authorized directory.
     is_allowed = any(candidate.is_relative_to(root.resolve()) for root in allowed_dirs)
     if not is_allowed:
-        raise PathAccessError("Access denied: path is outside allowed directories.")
+        raise PathAccessError(
+            "Access denied: path is outside allowed directories. "
+            "Move the CSV into an allowed folder, or add its parent folder via "
+            "--allowed-dir <folder> (or RAISE_MCP_ALLOWED_DIRS) in your MCP client config "
+            "and refresh/restart the server."
+        )
 
     if not candidate.exists():
         raise FileNotFoundError(f"Dataset file not found: {candidate.name}")

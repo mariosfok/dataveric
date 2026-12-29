@@ -1,62 +1,59 @@
 # RAISE MCP Server (`raise-mcp`)
 
-A standalone, **local-first** Model Context Protocol (MCP) server that exposes **RAISE AI Data Quality** analytical tools directly to AI clients such as **Cursor**, **Claude Desktop**, and **VS Code**.
+A standalone, **local-first** Model Context Protocol (MCP) server that exposes **RAISE AI Data Quality** analytical tools directly to AI clients such as **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity**.
 
 - **100% local processing:** reads CSV datasets directly from your computer using `pandas` and the shared `raise_dq_core` library.
 - **No cloud or web stack required:** does not need Spring Boot, PostgreSQL, Docker, FastAPI, or external LLM API keys.
 - **Privacy & security by default:** fail-closed directory allowlist (`--allowed-dir`), path traversal protection, read-only access, file size limits, paginated row querying, and automatic PII masking.
 
-## Installation (Local Development)
+## Quick Start (Zero-Install via `uvx` — Recommended)
 
-From the repository root:
+No manual install needed! Add this to your MCP client config (for example **Cursor**, **Claude Desktop**, or **Antigravity**):
 
-```powershell
-# Using pip
-pip install -e .
+```json
+{
+  "mcpServers": {
+    "raise-data-quality": {
+      "command": "uvx",
+      "args": [
+        "raise-mcp",
+        "--allowed-dir",
+        "C:/Users/YourName/Documents/datasets"
+      ]
+    }
+  }
+}
+```
 
-# Or using uv (recommended if using an existing venv)
-uv pip install -e .
+## Standard Installation (`pip`)
+
+```bash
+pip install raise-mcp
+raise-mcp --version
 ```
 
 Optional extras:
 
-```powershell
-pip install -e ".[excel]"   # Prepare openpyxl for future .xlsx support
-pip install -e ".[ml]"      # Add scikit-learn for Isolation Forest support
-pip install -e ".[dev]"     # Add pytest for local testing
+```bash
+pip install "raise-mcp[excel]"   # Prepare openpyxl for future .xlsx support
+pip install "raise-mcp[ml]"      # Add scikit-learn for Isolation Forest support
 ```
 
-> **Note:** `raise-mcp` is not yet published to PyPI. Once published, installation will be `pip install raise-mcp`.
+Then set `"command": "raise-mcp"` and `"args": ["--allowed-dir", "C:/Users/YourName/Documents/datasets"]` in your MCP client config.
 
-## Quick Configuration
+## Authorizing Dataset Folders (`--allowed-dir`)
 
-### Cursor (`.cursor/mcp.json` or `~/.cursor/mcp.json`)
+For security, `raise-mcp` can **only** read CSV files inside folders explicitly listed via `--allowed-dir` (or the `RAISE_MCP_ALLOWED_DIRS` environment variable). If you keep datasets in more than one folder, repeat `--allowed-dir`:
 
 ```json
-{
-  "mcpServers": {
-    "raise-data-quality": {
-      "command": "raise-mcp",
-      "args": ["--allowed-dir", "C:/Users/YourName/Documents/datasets"]
-    }
-  }
-}
+"args": [
+  "raise-mcp",
+  "--allowed-dir", "C:/Users/YourName/Documents/datasets",
+  "--allowed-dir", "C:/Users/YourName/Desktop"
+]
 ```
 
-### Claude Desktop (`claude_desktop_config.json`)
-
-```json
-{
-  "mcpServers": {
-    "raise-data-quality": {
-      "command": "raise-mcp",
-      "args": ["--allowed-dir", "C:/Users/YourName/Documents/datasets"]
-    }
-  }
-}
-```
-
-See ready-to-copy templates in `raise-mcp/examples/` and the full guide in [`docs/MCP_GUIDE.md`](../docs/MCP_GUIDE.md).
+> If a requested CSV is outside your allowed folders, `raise-mcp` returns an actionable `access_denied` error telling you which flag to add.
 
 ## Available Tools
 
@@ -69,8 +66,13 @@ See ready-to-copy templates in `raise-mcp/examples/` and the full guide in [`doc
 | `query_dataset` | Safe paginated and filtered row/column inspection (hard cap: 50 rows per call, PII masked). |
 | `generate_quality_report` | Comprehensive local JSON report with findings, severity, affected columns/rows, and recommendations. |
 
-## CLI Check
+## Local Development
 
-```powershell
-raise-mcp --version
+From the repository root:
+
+```bash
+pip install -e ".[dev]"
+pytest raise-mcp/tests -v
 ```
+
+See ready-to-copy client templates in `raise-mcp/examples/` and the full guide on GitHub: [`docs/MCP_GUIDE.md`](https://github.com/mariosfok/raise-ai-data-quality/blob/main/docs/MCP_GUIDE.md).
