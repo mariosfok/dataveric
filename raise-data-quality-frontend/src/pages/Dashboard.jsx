@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDatasets } from '../context/DatasetContext';
 import { useAgentSession } from '../context/AgentSessionContext';
@@ -112,10 +112,37 @@ const MCP_HIGHLIGHTS = [
   'You choose the exact read-only folders, and personal data (emails, phones, IBANs) is masked automatically',
 ];
 
+const CONTACT_EMAIL = 'mariosfokianos1@gmail.com';
+const CONTACT_MAILTO =
+  'mailto:mariosfokianos1@gmail.com?subject=RAISE%20AI%20Data%20Quality';
+
 export default function Dashboard() {
   const { datasets } = useDatasets();
   const { session } = useAgentSession();
   const progressBarRef = useRef(null);
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  // Copy contact email using the Clipboard API with a hidden textarea fallback
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(CONTACT_EMAIL);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = CONTACT_EMAIL;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setEmailCopied(true);
+      window.setTimeout(() => setEmailCopied(false), 2000);
+    } catch {
+      setEmailCopied(false);
+    }
+  }, []);
 
   // The hero canvas reports live stats; the new hero does not display them, so we ignore them.
   const handleStatsUpdate = useCallback(() => {}, []);
@@ -476,11 +503,30 @@ export default function Dashboard() {
 
       <footer className="ov-footer">
         <span className="ov-mono">Thesis for the University Of Macedonia</span>
-        <nav>
+        <nav aria-label="Footer navigation">
           <Link to="/">Overview</Link>
           <Link to="/agent">Quality Inspector</Link>
           <Link to="/datasets/upload">maDMP Schema</Link>
           <Link to="/mcp">MCP Server</Link>
+          <span className="ov-footer-sep" aria-hidden="true">·</span>
+          <a href={CONTACT_MAILTO} title={`Send email to ${CONTACT_EMAIL}`}>
+            Contact
+          </a>
+          <button
+            type="button"
+            className={`ov-footer-copy ${emailCopied ? 'is-copied' : ''}`}
+            onClick={handleCopyEmail}
+            title={`Copy ${CONTACT_EMAIL}`}
+          >
+            {emailCopied ? '✓ Email copied' : CONTACT_EMAIL}
+          </button>
+          <a
+            href="https://github.com/mariosfok/raise-ai-data-quality"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
         </nav>
       </footer>
     </div>

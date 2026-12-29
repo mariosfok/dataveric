@@ -1085,6 +1085,7 @@ html {
 .ov-footer nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 18px;
 }
 
@@ -1095,6 +1096,33 @@ html {
 }
 
 .ov-footer a:hover { color: var(--accent); }
+
+.ov-footer-sep {
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.ov-footer-copy {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.ov-footer-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ov-footer-copy.is-copied {
+  border-color: var(--c-verified);
+  background: var(--c-verified-soft);
+  color: var(--c-verified);
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
