@@ -42,7 +42,7 @@ const NAV = [
   { id: 'why-quality', label: 'Why quality' },
   { id: 'raise-suite', label: 'RAISE Suite' },
   { id: 'solution', label: 'Our solution' },
-  { id: 'local-mcp', label: 'Local MCP' },
+  { id: 'local-mcp', label: 'AI Agent (MCP)' },
   { id: 'madmp', label: 'Create a maDMP' },
   { id: 'raise-ai', label: 'RAISE AI' },
   { id: 'how-it-works', label: 'How it works' },
@@ -94,24 +94,22 @@ const OUTCOMES = [
   'Improve readiness for FAIR-oriented workflows',
 ];
 
-// Supported clients and key highlights for the middle "Local MCP" overview section
+// Supported clients and beginner-friendly highlights for the "Connect Your AI Agent (MCP)" section
 const MCP_CLIENTS = ['Cursor', 'Claude Desktop', 'VS Code', 'Antigravity'];
 
-const MCP_HIGHLIGHTS = [
-  '100% local CSV & Excel (.xlsx) processing — raw datasets never leave your machine',
-  '8 read-only tools including maDMP/FAIR validation and cleaning previews',
-  'Fail-closed --allowed-dir allowlist with path traversal protection',
-  'Automatic PII masking across profiles, queries, previews, and JSON reports',
+const MCP_FLOW_TOOLS = [
+  'profile_dataset',
+  'detect_anomalies',
+  'detect_pii',
+  'validate_schema',
 ];
 
-const MCP_SNIPPET = `{
-  "mcpServers": {
-    "raise-data-quality": {
-      "command": "uvx",
-      "args": ["raise-mcp", "--allowed-dir", "C:/Users/You/datasets"]
-    }
-  }
-}`;
+const MCP_HIGHLIGHTS = [
+  'Your CSV & Excel (.xlsx) files never leave your computer — zero cloud uploads',
+  'Gives your AI agent 8 verified RAISE tools (quality checks, anomalies, maDMP validation, cleaning previews)',
+  'You choose the exact folders the agent is allowed to read (read-only access)',
+  'Personal data (emails, phones, IBANs) is masked automatically before your AI agent sees it',
+];
 
 export default function Dashboard() {
   const { datasets } = useDatasets();
@@ -308,19 +306,20 @@ export default function Dashboard() {
         </div>
       </OverviewSection>
 
-      {/* ---------- LOCAL MCP SERVER ---------- */}
+      {/* ---------- CONNECT YOUR AI AGENT (MCP) ---------- */}
       <OverviewSection
         id="local-mcp"
         index="05"
-        kicker="[ local_mcp_server ]"
-        title="Prefer 100% local? Connect RAISE via MCP."
-        lead="Run RAISE's deterministic data quality tools directly inside your AI coding assistant or desktop client — no cloud uploads, Docker, or database required."
+        kicker="[ connect_your_ai_agent · mcp ]"
+        title="Use RAISE inside your own AI agent — 100% locally."
+        lead="Don't want to upload sensitive datasets to a website? Connect RAISE directly to the AI assistant you already use (Claude Desktop, Cursor, VS Code, or Antigravity) so your agent can inspect local CSV and Excel files right on your computer."
       >
         <div className="ov-split ov-split--mcp">
+          {/* Visual 3-step story showing what happens instead of raw JSON */}
           <div className="ov-mcp-card">
             <div className="ov-mcp-head">
-              <span className="ov-mono">mcp_config.json · stdio</span>
-              <div className="ov-mcp-clients" aria-label="Supported MCP clients">
+              <span className="ov-mono">your_ai_agent + raise_tools (via MCP)</span>
+              <div className="ov-mcp-clients" aria-label="Supported AI agents">
                 {MCP_CLIENTS.map((name) => (
                   <span key={name} className="ov-mcp-pill">
                     {name}
@@ -328,17 +327,52 @@ export default function Dashboard() {
                 ))}
               </div>
             </div>
-            <pre className="ov-code">
-              <code>{MCP_SNIPPET}</code>
-            </pre>
+
+            <div className="ov-mcp-step">
+              <span className="ov-mcp-step-label">1. You ask your AI agent</span>
+              <p className="ov-mcp-prompt">
+                &ldquo;Analyze <code>clinical_trial.csv</code> with RAISE — find quality issues,
+                outliers, and personal data.&rdquo;
+              </p>
+            </div>
+
+            <div className="ov-mcp-step">
+              <span className="ov-mcp-step-label">
+                2. RAISE runs locally on your computer (no cloud upload)
+              </span>
+              <div className="ov-mcp-tools" aria-label="Local RAISE tools called by the agent">
+                {MCP_FLOW_TOOLS.map((tool) => (
+                  <span key={tool} className="ov-mcp-tool-chip">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="ov-mcp-result">
+              <span className="ov-mcp-result-dot" aria-hidden="true" />
+              <span>
+                <strong>Your agent replies with verified facts</strong> · PII masked (
+                <code>e***@***.gr</code>) · Original file untouched
+              </span>
+            </div>
+
             <div className="ov-mcp-foot">
-              <span>Zero-install: <code>uvx raise-mcp</code></span>
-              <span>PyPI: <code>pip install raise-mcp</code></span>
+              <span>One-line setup: <code>uvx raise-mcp</code></span>
+              <span>or <code>pip install raise-mcp</code></span>
             </div>
           </div>
 
           <div className="ov-side">
-            <h3 className="ov-side-title">Why use RAISE MCP locally?</h3>
+            <div className="ov-mcp-explainer">
+              <strong>What is MCP?</strong>
+              <p>
+                <strong>MCP (Model Context Protocol)</strong> is an open standard — like{' '}
+                <em>USB-C for AI agents</em>. Instead of copying files into a web form, it lets
+                your AI assistant safely call RAISE&apos;s 8 verified data quality tools locally on
+                your machine.
+              </p>
+            </div>
             <ul className="ov-checklist is-ok">
               {MCP_HIGHLIGHTS.map((item) => (
                 <li key={item}>{item}</li>
@@ -346,7 +380,7 @@ export default function Dashboard() {
             </ul>
             <div className="ov-actions ov-mcp-actions">
               <Link to="/mcp" className="ov-btn ov-btn--primary">
-                Configure Local MCP <span aria-hidden="true">→</span>
+                Connect Your AI Agent (Setup Guide) <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>
@@ -414,7 +448,7 @@ export default function Dashboard() {
                 {session ? 'Open AI Chat' : 'Generate Draft maDMP'}
               </Link>
               <Link to="/mcp" className="ov-btn ov-btn--ghost">
-                Connect via Local MCP
+                Connect Your AI Agent (MCP)
               </Link>
             </div>
           </div>
