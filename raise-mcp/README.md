@@ -57,7 +57,7 @@ For security, `raise-mcp` can **only** read CSV files inside folders explicitly 
 
 > If a requested CSV is outside your allowed folders, `raise-mcp` returns an actionable `access_denied` error telling you which flag to add.
 
-## Available Tools (v0.2.0)
+## Available Tools (v0.2.1)
 
 | Tool | Purpose |
 | :--- | :--- |

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "raise-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local Model Context Protocol (MCP) server exposing RAISE AI Data Quality analysis tools"
 readme = "raise-mcp/README.md"
 license = "MIT"
