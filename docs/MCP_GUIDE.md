@@ -51,37 +51,36 @@ Key properties:
 
 ## 4. Installation
 
-### Local Install from This Repository
+### Option 1: Zero-Install via `uvx` (Recommended)
 
-Clone the repository and install `raise-mcp` from the repository root:
+`raise-mcp` is published on [PyPI](https://pypi.org/project/raise-mcp/). If you have [`uv`](https://docs.astral.sh/uv/) installed, no manual installation is needed — configure your client to run `uvx raise-mcp` directly (see Section 5), or test it in your terminal:
 
 ```powershell
-git clone https://github.com/mariosfok/raise-ai-data-quality.git
-cd raise-ai-data-quality
+uvx raise-mcp --version
+# Expected output: raise-mcp 0.2.0
+```
 
-# Standard pip (recommended inside a virtual environment)
-pip install -e .
+### Option 2: Standard Install via `pip`
 
-# Or using uv
-uv pip install -e .
+```powershell
+pip install raise-mcp
+raise-mcp --version
+# Expected output: raise-mcp 0.2.0
 ```
 
 Optional extras:
 
 ```powershell
-pip install -e ".[excel]"   # Installs openpyxl for future Excel support
-pip install -e ".[ml]"      # Installs scikit-learn for multivariate ML checks
-pip install -e ".[dev]"     # Installs pytest for running the local test suite
+pip install "raise-mcp[ml]"   # Adds scikit-learn for multivariate ML checks
 ```
 
-Verify the installed CLI command:
+### Option 3: Local Development Install (from Repository)
 
 ```powershell
-raise-mcp --version
-# Expected output: raise-mcp 0.1.0
+git clone https://github.com/mariosfok/raise-ai-data-quality.git
+cd raise-ai-data-quality
+pip install -e ".[dev]"
 ```
-
-> **Future PyPI distribution:** `raise-mcp` is not published to PyPI yet. Once released, installation will simply be `pip install raise-mcp`.
 
 ---
 
