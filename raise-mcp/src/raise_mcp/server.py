@@ -1,20 +1,23 @@
 """Standalone RAISE MCP Server built on the official Python MCP SDK v2 (`MCPServer`).
 
-Exposes six local read-only RAISE Data Quality tools:
+Exposes eight local read-only RAISE Data Quality tools:
   - profile_dataset
   - assess_data_quality
   - detect_anomalies
   - detect_pii
   - query_dataset
   - generate_quality_report
+  - validate_schema
+  - preview_cleaning
 
-All computations run locally via `raise_dq_core` with zero FastAPI, Spring Boot,
-PostgreSQL, or external LLM dependencies.
+Supports CSV and Excel (`.xlsx`) datasets via `raise_dq_core` with zero FastAPI,
+Spring Boot, PostgreSQL, or external LLM dependencies.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
 from typing import Any, Callable
 
@@ -26,18 +29,18 @@ from raise_dq_core.reporting import (
     detect_anomalies_across_columns,
     generate_deterministic_quality_report,
 )
-from raise_dq_core.tools import privacy, profiling, quality, support, temporal
+from raise_dq_core.tools import cleaning, fair, privacy, profiling, quality, support, temporal
 from raise_dq_core.tools.core import to_json_safe
 
 from . import __version__
 from .config import McpServerConfig
 from .dataset_manager import DatasetManager
-from .security import PathAccessError
+from .security import PathAccessError, validate_json_path
 
 SERVER_INSTRUCTIONS = (
-    "RAISE AI Data Quality local MCP server. "
-    "All tools operate read-only on local CSV datasets inside explicitly authorized directories. "
-    "Never ask users to upload raw datasets to external services. "
+    "RAISE AI Data Quality local MCP server (v" + __version__ + "). "
+    "All tools operate read-only on local CSV and Excel (.xlsx) datasets inside explicitly "
+    "authorized directories. Never ask users to upload raw datasets to external services. "
     "PII values are masked by default to protect privacy."
 )
 
@@ -101,15 +104,51 @@ def _redact_profile_columns(
                     entry["value"] = privacy.mask_pii_value(entry["value"], pii_type)
 
 
+def _load_json_object(
+    raw_path: str,
+    allowed_dirs: tuple[Path, ...],
+    max_mb: float = 5.0,
+) -> tuple[Path, dict[str, Any]]:
+    """Load a local `.json` schema or metadata document read-only inside allowed dirs."""
+    resolved = validate_json_path(raw_path, allowed_dirs)
+    max_bytes = int(max_mb * 1024 * 1024)
+    file_size = resolved.stat().st_size
+    if file_size == 0:
+        raise DatasetLoadError(f"JSON file '{resolved.name}' is empty.")
+    if file_size > max_bytes:
+        raise DatasetTooLargeError(f"JSON file exceeds the {max_mb} MB limit.")
+
+    try:
+        parsed = json.loads(resolved.read_text(encoding="utf-8-sig"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise DatasetLoadError(f"Invalid JSON in '{resolved.name}': {error}") from error
+
+    if not isinstance(parsed, dict):
+        raise DatasetLoadError(f"JSON file '{resolved.name}' must contain a top-level object.")
+    return resolved, parsed
+
+
+def _build_pii_type_map(df: pd.DataFrame, columns: list[str] | None = None) -> dict[str, str]:
+    """Return `{column_name: pii_type}` for columns flagged by `privacy.detect_pii`."""
+    pii_result = privacy.detect_pii(df, columns=columns, redact_examples=True)
+    mapping: dict[str, str] = {}
+    for finding in pii_result.get("findings") or []:
+        col_name = str(finding.get("column") or "")
+        if col_name and col_name not in mapping:
+            mapping[col_name] = str(finding.get("pii_type") or "generic")
+    return mapping
+
+
 def create_mcp_server(config: McpServerConfig) -> MCPServer:
-    """Create and configure a RAISE `MCPServer` instance with all 6 initial tools."""
+    """Create and configure a RAISE `MCPServer` instance with all 8 v0.2.0 tools."""
     manager = DatasetManager(config)
     mcp = MCPServer(
         name="raise-data-quality",
         title="RAISE Data Quality",
         description=(
-            "Local read-only profiling, data quality assessment, anomaly detection, "
-            "PII scanning, safe row querying, and JSON reporting tools from RAISE."
+            "Local read-only profiling, data quality assessment, numeric and categorical "
+            "anomaly detection, PII scanning, maDMP/FAIR schema validation, safe row querying, "
+            "non-destructive cleaning previews, and JSON reporting for CSV and Excel (.xlsx)."
         ),
         instructions=SERVER_INSTRUCTIONS,
         version=__version__,
@@ -280,13 +319,19 @@ def create_mcp_server(config: McpServerConfig) -> MCPServer:
         iqr_multiplier: float = 1.5,
         modified_z_threshold: float = 3.5,
         limit_per_column: int = 20,
+        include_categorical: bool = True,
+        rarity_threshold: float = 0.05,
     ) -> dict[str, Any]:
-        """Detect statistical anomalies in numeric columns of a local CSV dataset
-        using IQR and/or Modified Z-score (MAD) methods, with statistical explanations
-        and affected 1-based row indices.
+        """Detect statistical anomalies in numeric columns (IQR and/or Modified Z-score)
+        and suspected typos or structural pattern outliers in categorical columns of a
+        local CSV or Excel (.xlsx) dataset.
         """
 
         def _run(resolved_path: Path, df: pd.DataFrame) -> dict[str, Any]:
+            excluded_cat: set[str] | None = None
+            if config.redact_pii and include_categorical:
+                excluded_cat = set(_build_pii_type_map(df, columns=columns).keys())
+
             result = detect_anomalies_across_columns(
                 df,
                 columns=columns,
@@ -294,6 +339,9 @@ def create_mcp_server(config: McpServerConfig) -> MCPServer:
                 iqr_multiplier=iqr_multiplier,
                 modified_z_threshold=modified_z_threshold,
                 limit_per_column=limit_per_column,
+                include_categorical=include_categorical,
+                rarity_threshold=rarity_threshold,
+                exclude_categorical_columns=excluded_cat,
             )
             if "error" in result:
                 return result
@@ -390,6 +438,132 @@ def create_mcp_server(config: McpServerConfig) -> MCPServer:
                 columns=columns,
                 redact_pii=config.redact_pii,
             )
+
+        return await _run_tool_safely(manager, file_path, _run)
+
+    @mcp.tool()
+    async def validate_schema(
+        file_path: str,
+        schema_path: str,
+        metadata_path: str | None = None,
+    ) -> dict[str, Any]:
+        """Validate a local CSV or Excel (.xlsx) dataset against a local JSON Schema,
+        Frictionless Table Schema, or RDA/RAISE maDMP file (`schema_path`).
+
+        Also checks FAIR metadata alignment (optional `metadata_path`) and cross-checks
+        detected PII against any maDMP `personal_data` declaration for GDPR conflicts.
+        """
+
+        def _run(resolved_path: Path, df: pd.DataFrame) -> dict[str, Any]:
+            schema_file, schema_obj = _load_json_object(schema_path, config.allowed_dirs)
+            metadata_file_name: str | None = None
+            metadata_obj: dict[str, Any] | None = None
+            if metadata_path is not None and metadata_path.strip():
+                meta_file, metadata_obj = _load_json_object(metadata_path, config.allowed_dirs)
+                metadata_file_name = meta_file.name
+
+            schema_res = quality.validate_schema(df, schema=schema_obj)
+            fair_res = fair.check_fair_metadata(df, metadata=metadata_obj, schema=schema_obj)
+            pii_res = privacy.detect_pii(
+                df,
+                schema=schema_obj,
+                metadata=metadata_obj,
+                redact_examples=config.redact_pii,
+            )
+
+            # Mask sample values inside schema violations for any PII-flagged column.
+            if config.redact_pii and isinstance(schema_res, dict):
+                pii_map = {
+                    str(f.get("column")): str(f.get("pii_type") or "generic")
+                    for f in (pii_res.get("findings") or [])
+                    if f.get("column")
+                }
+                for violation in schema_res.get("violations") or []:
+                    col_name = str(violation.get("column") or "")
+                    pii_type = pii_map.get(col_name)
+                    if not pii_type:
+                        continue
+                    for key in ("sample_invalid_values", "sample_duplicate_values"):
+                        vals = violation.get(key)
+                        if isinstance(vals, list):
+                            violation[key] = [privacy.mask_pii_value(v, pii_type) for v in vals]
+
+            return {
+                "dataset": {
+                    "file_name": resolved_path.name,
+                    "row_count": len(df),
+                    "column_count": len(df.columns),
+                },
+                "schema_file": schema_file.name,
+                "metadata_file": metadata_file_name,
+                "summary": {
+                    "conformant": bool(schema_res.get("conformant", False)),
+                    "rule_violations_count": int(schema_res.get("rule_violations_count", 0)),
+                    "missing_required_columns_count": len(
+                        schema_res.get("missing_required_columns") or []
+                    ),
+                    "missing_fair_fields_count": len(
+                        fair_res.get("missing_fair_fields") or []
+                    ),
+                    "pii_detected": bool(pii_res.get("pii_detected", False)),
+                    "madmp_compliance_conflict": bool(
+                        pii_res.get("madmp_compliance_conflict", False)
+                    ),
+                },
+                "schema_validation": schema_res,
+                "fair_metadata": fair_res,
+                "privacy_compliance": pii_res,
+            }
+
+        return await _run_tool_safely(manager, file_path, _run)
+
+    @mcp.tool()
+    async def preview_cleaning(
+        file_path: str,
+        column: str,
+        operation: str,
+        replacement_value: str | None = None,
+        limit: int = 10,
+    ) -> dict[str, Any]:
+        """Simulate a non-destructive cleaning transformation on one column of a local
+        CSV or Excel (.xlsx) dataset and return before/after row comparisons.
+
+        The original file is NEVER modified. Supported operations: trim_whitespace,
+        lowercase, uppercase, titlecase, normalize_comma_decimal, coerce_numeric,
+        fill_missing_median, fill_missing_mean, fill_missing_mode,
+        fill_missing_constant, replace_placeholders_with_null.
+        """
+
+        def _run(resolved_path: Path, df: pd.DataFrame) -> dict[str, Any]:
+            result = cleaning.preview_cleaning_transformation(
+                df,
+                column=column,
+                operation=operation,
+                replacement_value=replacement_value,
+                limit=limit,
+            )
+            if "error" in result:
+                return result
+
+            pii_redacted = False
+            if config.redact_pii and result.get("before_after_sample"):
+                pii_map = _build_pii_type_map(df, columns=[column])
+                pii_type = pii_map.get(column)
+                if pii_type:
+                    for change in result["before_after_sample"]:
+                        if change.get("before") is not None:
+                            change["before"] = privacy.mask_pii_value(change["before"], pii_type)
+                        if change.get("after") is not None:
+                            change["after"] = privacy.mask_pii_value(change["after"], pii_type)
+                    pii_redacted = True
+
+            return {
+                "dataset": {
+                    "file_name": resolved_path.name,
+                },
+                **result,
+                "pii_redacted": pii_redacted,
+            }
 
         return await _run_tool_safely(manager, file_path, _run)
 
