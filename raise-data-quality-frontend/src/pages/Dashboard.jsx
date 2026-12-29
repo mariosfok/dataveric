@@ -98,10 +98,10 @@ const OUTCOMES = [
 const MCP_CLIENTS = ['Cursor', 'Claude Desktop', 'VS Code', 'Antigravity'];
 
 const MCP_HIGHLIGHTS = [
-  '100% local CSV processing — raw datasets never leave your computer',
-  '6 read-only tools powered by the shared raise_dq_core engine',
+  '100% local CSV & Excel (.xlsx) processing — raw datasets never leave your machine',
+  '8 read-only tools including maDMP/FAIR validation and cleaning previews',
   'Fail-closed --allowed-dir allowlist with path traversal protection',
-  'Automatic PII masking across profiles, queries, and JSON reports',
+  'Automatic PII masking across profiles, queries, previews, and JSON reports',
 ];
 
 const MCP_SNIPPET = `{

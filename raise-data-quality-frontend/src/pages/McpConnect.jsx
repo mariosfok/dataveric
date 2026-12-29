@@ -38,7 +38,7 @@ const CLIENTS = [
   },
 ];
 
-// Six read-only local tools exposed by the raise-mcp Python package
+// Eight read-only local tools exposed by the raise-mcp Python package (v0.2.0)
 const MCP_TOOLS = [
   {
     name: 'profile_dataset',
@@ -56,13 +56,25 @@ const MCP_TOOLS = [
     name: 'detect_anomalies',
     tag: 'Statistics',
     description:
-      'Finds numeric outliers using IQR and Modified Z-score (MAD), returning affected rows and statistical explanations.',
+      'Finds numeric outliers (IQR and Modified Z-score) plus categorical typos and structural pattern anomalies.',
   },
   {
     name: 'detect_pii',
     tag: 'Privacy',
     description:
       'Detects emails, phone numbers, IBANs, IPv4 addresses, and identifier column names without leaking raw values.',
+  },
+  {
+    name: 'validate_schema',
+    tag: 'maDMP / FAIR',
+    description:
+      'Validates CSV/Excel datasets against RDA/RAISE maDMP, JSON Schema, or Frictionless specs and flags GDPR conflicts.',
+  },
+  {
+    name: 'preview_cleaning',
+    tag: 'Cleaning',
+    description:
+      'Simulates non-destructive cleaning transforms with before/after row previews while keeping original files untouched.',
   },
   {
     name: 'query_dataset',
@@ -208,9 +220,9 @@ export default function McpConnect() {
         </p>
         <div className="mcp-badges">
           <span className="mcp-badge">100% Local Processing</span>
+          <span className="mcp-badge">CSV &amp; Excel (.xlsx)</span>
           <span className="mcp-badge">Read-Only File Access</span>
           <span className="mcp-badge">Automatic PII Masking</span>
-          <span className="mcp-badge">Python 3.10+</span>
         </div>
       </section>
 
@@ -379,7 +391,7 @@ export default function McpConnect() {
       {/* Available tools */}
       <section className="mcp-section">
         <div className="mcp-section-head">
-          <h2>6 Available Read-Only Tools</h2>
+          <h2>8 Available Read-Only Tools</h2>
           <p>
             Every tool reuses the shared <code>raise_dq_core</code> library and returns compact,
             verifiable JSON instead of sending raw datasets into LLM context.
@@ -442,8 +454,8 @@ export default function McpConnect() {
         <article className="mcp-security-card">
           <h3>No Cloud Uploads</h3>
           <p>
-            CSVs are opened strictly read-only on your machine with <code>pandas</code>, capped by
-            file size limits and a 50-row pagination ceiling.
+            CSV and Excel (<code>.xlsx</code>) files are opened strictly read-only on your machine
+            with <code>pandas</code>, capped by file size limits and a 50-row pagination ceiling.
           </p>
         </article>
       </section>

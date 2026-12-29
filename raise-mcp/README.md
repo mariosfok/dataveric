@@ -2,7 +2,7 @@
 
 A standalone, **local-first** Model Context Protocol (MCP) server that exposes **RAISE AI Data Quality** analytical tools directly to AI clients such as **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity**.
 
-- **100% local processing:** reads CSV datasets directly from your computer using `pandas` and the shared `raise_dq_core` library.
+- **100% local processing:** reads CSV and Excel (`.xlsx`) datasets directly from your computer using `pandas` and the shared `raise_dq_core` library.
 - **No cloud or web stack required:** does not need Spring Boot, PostgreSQL, Docker, FastAPI, or external LLM API keys.
 - **Privacy & security by default:** fail-closed directory allowlist (`--allowed-dir`), path traversal protection, read-only access, file size limits, paginated row querying, and automatic PII masking.
 
@@ -55,14 +55,16 @@ For security, `raise-mcp` can **only** read CSV files inside folders explicitly 
 
 > If a requested CSV is outside your allowed folders, `raise-mcp` returns an actionable `access_denied` error telling you which flag to add.
 
-## Available Tools
+## Available Tools (v0.2.0)
 
 | Tool | Purpose |
 | :--- | :--- |
 | `profile_dataset` | Dataset dimensions, inferred column types, missing counts, stats, and distributions (PII masked). |
 | `assess_data_quality` | Deterministic checks for Completeness, Uniqueness, Validity, Consistency, and Temporal consistency. |
-| `detect_anomalies` | IQR and Modified Z-score (MAD) outlier detection across numeric columns with statistical explanations. |
+| `detect_anomalies` | IQR and Modified Z-score (MAD) numeric outliers plus categorical typos and pattern anomalies. |
 | `detect_pii` | Detects emails, phone numbers, IBANs, IPv4 addresses, and identifier column names with masked examples. |
+| `validate_schema` | Validates against RDA/RAISE maDMP, JSON Schema, or Frictionless specs, checks FAIR metadata, and flags GDPR conflicts. |
+| `preview_cleaning` | Non-destructive before/after simulation of cleaning transformations (original file never modified). |
 | `query_dataset` | Safe paginated and filtered row/column inspection (hard cap: 50 rows per call, PII masked). |
 | `generate_quality_report` | Comprehensive local JSON report with findings, severity, affected columns/rows, and recommendations. |
 

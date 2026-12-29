@@ -15,7 +15,7 @@ The **Model Context Protocol (MCP)** is an open standard that lets AI assistants
 
 ## 2. What RAISE MCP Does
 
-`raise-mcp` exposes the core deterministic data quality engine of RAISE (`raise_dq_core`) as **6 read-only MCP tools**:
+`raise-mcp` exposes the core deterministic data quality engine of RAISE (`raise_dq_core`) as **8 read-only MCP tools** supporting both **CSV** and **Excel (`.xlsx`)**:
 
 ```text
 Cursor / Claude Desktop / VS Code (MCP Client)
@@ -45,7 +45,7 @@ Key properties:
   - **Cursor**
   - **Claude Desktop**
   - **VS Code** (with MCP support enabled)
-- **Supported dataset formats:** `.csv` (UTF-8, UTF-8 with BOM, or Latin-1). The loader architecture is designed to support Excel (`.xlsx`) in a future release.
+- **Supported dataset formats:** `.csv` (UTF-8, UTF-8 with BOM, or Latin-1) and **`.xlsx` (Excel)**.
 
 ---
 
@@ -198,14 +198,16 @@ Once configured, you can ask your AI assistant questions like:
 
 ---
 
-## 7. Available MCP Tools
+## 7. Available MCP Tools (v0.2.0)
 
 | Tool | Parameters | Description |
 | :--- | :--- | :--- |
 | **`profile_dataset`** | `file_path`, `columns?` | Dataset dimensions, inferred column types, missing counts, duplicates, numeric/datetime summaries, and top values. Sample values in PII-flagged columns are automatically masked. |
 | **`assess_data_quality`** | `file_path`, `columns?` | Deterministic checks across **Completeness**, **Uniqueness**, **Validity**, **Consistency**, and **Temporal consistency** (mixed formats, implausible/future years, inverted date ranges). |
-| **`detect_anomalies`** | `file_path`, `columns?`, `methods?`, `iqr_multiplier?` (`1.5`), `modified_z_threshold?` (`3.5`), `limit_per_column?` (`20`) | Runs **IQR** and/or **Modified Z-score (MAD)** across numeric columns, returning bounds, 1-based row indices, consensus rows flagged by both methods, and plain-language statistical explanations. |
+| **`detect_anomalies`** | `file_path`, `columns?`, `methods?`, `iqr_multiplier?` (`1.5`), `modified_z_threshold?` (`3.5`), `limit_per_column?` (`20`), `include_categorical?` (`true`), `rarity_threshold?` (`0.05`) | Runs **IQR** and/or **Modified Z-score (MAD)** across numeric columns **plus** suspected typo and structural pattern anomaly checks on categorical columns (excluding PII columns when redacting). |
 | **`detect_pii`** | `file_path`, `columns?` | Scans for emails, phone numbers, IBANs, IPv4 addresses, and personal identifier column names. Returns masked examples by default (`examples_redacted: true`). |
+| **`validate_schema`** | `file_path`, `schema_path`, `metadata_path?` | Validates a CSV/Excel dataset against a local `.json` **RDA/RAISE maDMP**, JSON Schema, or Frictionless Table Schema, checks **FAIR metadata alignment**, and detects **GDPR `personal_data` contradictions** (with PII masked). |
+| **`preview_cleaning`** | `file_path`, `column`, `operation`, `replacement_value?`, `limit?` (`10`) | Simulates a non-destructive cleaning operation (`trim_whitespace`, `lowercase`, `fill_missing_median`, `replace_placeholders_with_null`, etc.) and returns before/after previews without modifying disk files. |
 | **`query_dataset`** | `file_path`, `columns?`, `filter_column?`, `condition?`, `value?`, `offset?` (`0`), `limit?` (`20`, max `50`) | Safely inspects specific rows and columns with filtering (`is_missing`, `not_missing`, `equals`, `not_equals`, `contains`, `greater_than`, `less_than`, `is_non_numeric`) and pagination. Values in PII columns are masked. |
 | **`generate_quality_report`** | `file_path`, `columns?` | Runs all deterministic checks locally (no external LLM call) and returns a structured JSON report with `summary`, prioritized `findings` (`F1..Fn` with `severity`, `dimension`, affected columns/rows, masked evidence), and deduplicated `recommendations`. |
 

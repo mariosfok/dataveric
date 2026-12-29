@@ -71,7 +71,7 @@ flowchart TD
 
 ### RAISE MCP Server (Cursor / Claude Desktop / VS Code / Antigravity)
 
-In addition to the web application, RAISE ships a standalone local **Model Context Protocol (MCP) server** (`raise-mcp`) that exposes 6 read-only data quality tools (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `query_dataset`, `generate_quality_report`) directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
+In addition to the web application, RAISE ships a standalone local **Model Context Protocol (MCP) server** (`raise-mcp`) that exposes **8 read-only data quality tools** (`profile_dataset`, `assess_data_quality`, `detect_anomalies`, `detect_pii`, `validate_schema`, `preview_cleaning`, `query_dataset`, `generate_quality_report`) for **CSV and Excel (`.xlsx`)** datasets directly inside **Cursor**, **Claude Desktop**, **VS Code**, and **Antigravity** — reusing the shared `ai-agent/raise_dq_core/` library with **no** Spring Boot, PostgreSQL, Docker, or cloud LLM required.
 
 ```powershell
 # Zero-install (recommended once published to PyPI)
@@ -102,7 +102,7 @@ The web UI also includes an interactive **MCP Server (`/mcp`)** setup page with 
 - **20 Read-Only Analytical Tools**: Modular `pandas` / `scikit-learn` toolkit for profiling, statistics, anomaly detection (IQR, Z-score, MAD, Isolation Forest), PII/GDPR checks, and non-destructive cleaning previews.
 - **Interactive AI Data Analyst Chat**: Natural-language Q&A over uploaded datasets with server-side chat history, live tool-execution traces, and one-click jump from any finding to chat.
 - **maDMP & Schema Governance**: Validate datasets against JSON Schema, Frictionless Table Schema, or RDA/RAISE **maDMP** (`payload_schema`), and generate schema suggestions via `/schema/suggest`.
-- **Standalone Local MCP Server (`raise-mcp`)**: Run 6 read-only data quality tools directly inside **Cursor**, **Claude Desktop**, **VS Code**, or **Antigravity** with fail-closed directory allowlists, automatic PII masking, and an interactive **`/mcp`** setup generator in the web UI.
+- **Standalone Local MCP Server (`raise-mcp` v0.2.0)**: Run 8 read-only data quality tools (including maDMP/FAIR validation, categorical typo detection, and non-destructive cleaning previews) on **CSV & Excel (`.xlsx`)** files directly inside **Cursor**, **Claude Desktop**, **VS Code**, or **Antigravity** with fail-closed directory allowlists, automatic PII masking, and an interactive **`/mcp`** setup generator in the web UI.
 - **External Database Inspection & Security Controls**: Connect read-only to PostgreSQL/MySQL/MariaDB tables (`/api/database/*`), with configurable upload limits (`MAX_UPLOAD_MB`), toggleable database endpoints (`DATABASE_ENDPOINTS_ENABLED`), an optional `X-API-Key` guard (`APP_API_KEY`), and loopback-bound Docker ports (`127.0.0.1`).
 - **Benchmarks & QLoRA Fine-Tuning**: Ground-truth evaluation suite (`benchmarks/`) and a Python JSONL dataset generator + QLoRA fine-tuning workflow (`finetuning/`) for `Qwen3-4B`.
 
