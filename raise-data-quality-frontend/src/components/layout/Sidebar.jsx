@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Overview', end: true },
   { to: '/agent', label: 'Quality Inspector', end: false },
   { to: '/datasets/upload', label: 'maDMP Schema', end: true },
+  { to: '/mcp', label: 'MCP Server', end: true },
 ];
 
 export default function Sidebar() {

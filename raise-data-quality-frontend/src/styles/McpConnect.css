@@ -1,0 +1,524 @@
+/* =====================================================
+   Connect via MCP (Local) page styles
+   Uses existing theme variables from index.css so Light
+   and Dark mode match Overview and Quality Inspector.
+   ===================================================== */
+
+.mcp-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(28px, 4.5vw, 56px) clamp(18px, 3vw, 36px) 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+/* ---------- Hero ---------- */
+.mcp-hero {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.mcp-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mcp-title {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  max-width: 760px;
+}
+
+.mcp-title-grad {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mcp-subtitle {
+  max-width: 680px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.mcp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.mcp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ---------- Interactive Setup Card ---------- */
+.mcp-builder {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(20px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.mcp-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcp-step-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mcp-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Client Tabs */
+.mcp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.mcp-tab {
+  flex: 1 1 130px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.mcp-tab:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.mcp-tab.is-active {
+  background: var(--bg-surface);
+  color: var(--accent);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Controls Row: Method + Directory + Max Size */
+.mcp-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 0.7fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.mcp-method-toggle {
+  display: inline-flex;
+  width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  gap: 4px;
+}
+
+.mcp-method-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mcp-method-btn.is-active {
+  background: var(--accent-gradient);
+  color: var(--accent-contrast);
+}
+
+.mcp-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcp-input,
+.mcp-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mcp-input:focus,
+.mcp-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.mcp-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mcp-preset-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.mcp-preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Optional pip install command bar */
+.mcp-install-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--ink-bg);
+  border: 1px solid var(--ink-border);
+  color: var(--ink-text);
+}
+
+.mcp-install-bar code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink-text);
+}
+
+/* Deep-ink JSON preview */
+.mcp-code-panel {
+  border-radius: var(--radius-md);
+  background: var(--ink-bg);
+  border: 1px solid var(--ink-border);
+  overflow: hidden;
+}
+
+.mcp-code-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--ink-surface);
+  border-bottom: 1px solid var(--ink-border);
+}
+
+.mcp-file-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mcp-file-hint-label {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.mcp-file-hint-path {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  word-break: break-word;
+}
+
+.mcp-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent-gradient);
+  color: var(--accent-contrast);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.mcp-copy-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.mcp-copy-btn.is-copied {
+  background: var(--c-verified);
+  border-color: var(--c-verified);
+  color: #ffffff;
+}
+
+.mcp-copy-btn--ghost {
+  background: transparent;
+  color: var(--ink-text);
+  border-color: var(--ink-border-strong);
+  padding: 5px 11px;
+}
+
+.mcp-copy-btn--ghost:hover {
+  background: var(--ink-surface-elevated);
+}
+
+.mcp-code-pre {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-text);
+}
+
+.mcp-client-note {
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+/* ---------- Sections ---------- */
+.mcp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mcp-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mcp-section-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.mcp-section-head p {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
+/* Tools Grid */
+.mcp-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mcp-tool-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcp-tool-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mcp-tool-name {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.mcp-tool-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mcp-tool-card p {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Example Prompts Grid */
+.mcp-prompts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mcp-prompt-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mcp-prompt-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.mcp-prompt-text {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  line-height: 1.55;
+  margin-top: 6px;
+}
+
+.mcp-prompt-copy {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mcp-prompt-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mcp-prompt-copy.is-copied {
+  background: var(--c-verified-soft);
+  border-color: var(--c-verified);
+  color: var(--c-verified);
+}
+
+/* Privacy / Security Strip */
+.mcp-security-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.mcp-security-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.mcp-security-card h3 {
+  font-size: 14.5px;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.mcp-security-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .mcp-controls-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mcp-tools-grid,
+  .mcp-prompts-grid,
+  .mcp-security-grid {
+    grid-template-columns: 1fr;
+  }
+}

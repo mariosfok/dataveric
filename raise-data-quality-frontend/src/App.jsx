@@ -7,6 +7,7 @@ import { AgentSessionProvider } from './context/AgentSessionContext';
 import DatasetUpload from './pages/DatasetUpload';
 import AiAgent from './pages/AiAgent';
 import AgentChat from './pages/AgentChat';
+import McpConnect from './pages/McpConnect';
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
                 <Route path="/agent" element={<AiAgent />} />
                 <Route path="/agent/chat" element={<AgentChat />} />
                 <Route path="/datasets/upload" element={<DatasetUpload />} />
+                <Route path="/mcp" element={<McpConnect />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>
