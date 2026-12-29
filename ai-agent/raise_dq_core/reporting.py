@@ -76,11 +76,16 @@ def detect_anomalies_across_columns(
     iqr_multiplier: float = 1.5,
     modified_z_threshold: float = 3.5,
     limit_per_column: int = 20,
+    include_categorical: bool = True,
+    rarity_threshold: float = 0.05,
+    exclude_categorical_columns: set[str] | None = None,
 ) -> dict[str, Any]:
-    """Detect univariate statistical anomalies across numeric columns.
+    """Detect univariate statistical anomalies across numeric columns and optional
+    typo/pattern anomalies across categorical columns.
 
-    Reuses `anomalies.detect_numeric_outliers` directly so IQR and Modified Z-score
-    formulas live in exactly one place.
+    Reuses `anomalies.detect_numeric_outliers` and
+    `anomalies.detect_categorical_and_pattern_anomalies` directly so formulas live
+    in exactly one place.
     """
     err = validate_dataframe(df)
     if err:
@@ -118,8 +123,63 @@ def detect_anomalies_across_columns(
     all_affected_rows: set[int] = set()
     total_outlier_detections = 0
 
+    # Track categorical columns for optional typo and structural pattern checks.
+    excluded_cat = exclude_categorical_columns or set()
+    categorical_results: list[dict[str, Any]] = []
+    categorical_affected_columns: list[str] = []
+    row_count = len(df)
+    # Adapt rarity threshold gently on small datasets so single-row typos (e.g. 1/12 = 8.3%)
+    # are still inspected without flagging balanced categories (e.g. 25%).
+    effective_rarity = (
+        min(0.15, max(float(rarity_threshold), 1.5 / max(row_count, 1)))
+        if row_count < 50
+        else float(rarity_threshold)
+    )
+
     for col in target_cols:
         meta = infer_column_type(df[col])
+        if meta["inferred_type"] == "categorical" and include_categorical and col not in excluded_cat:
+            skipped_non_numeric_columns.append(col)
+            cat_raw = anomalies.detect_categorical_and_pattern_anomalies(
+                df,
+                col,
+                rarity_threshold=effective_rarity,
+                limit=limit_per_column,
+            )
+            if "error" not in cat_raw:
+                typos = cat_raw.get("potential_typos_near_frequent_categories") or []
+                pattern_info = cat_raw.get("pattern_analysis") or {}
+                pattern_count = int(pattern_info.get("pattern_outliers_count", 0))
+                has_cat_issue = bool(typos) or pattern_count > 0
+                if has_cat_issue:
+                    categorical_affected_columns.append(col)
+
+                parts: list[str] = []
+                if typos:
+                    typo_desc = ", ".join(
+                        f"'{t['value']}' (similar to '{t['similar_frequent_category']}')"
+                        for t in typos[:5]
+                    )
+                    parts.append(f"Potential typo(s) near frequent categories: {typo_desc}.")
+                if pattern_count > 0:
+                    parts.append(
+                        f"Found {pattern_count} structural pattern outlier(s) deviating from "
+                        f"dominant shape '{pattern_info.get('dominant_structural_shape')}'."
+                    )
+                if not parts:
+                    parts.append("No suspected categorical typos or pattern outliers detected.")
+
+                categorical_results.append({
+                    "column": col,
+                    "anomalies_detected": has_cat_issue,
+                    "potential_typos": typos,
+                    "pattern_outliers_count": pattern_count,
+                    "pattern_outliers_sample": pattern_info.get("pattern_outliers_sample") or [],
+                    "rare_values_sample": cat_raw.get("rare_values_sample") or [],
+                    "explanation": " ".join(parts),
+                })
+            continue
+
         if meta["inferred_type"] != "numeric" or meta.get("subtype") == "binary_numeric":
             skipped_non_numeric_columns.append(col)
             continue
@@ -194,6 +254,8 @@ def detect_anomalies_across_columns(
         "affected_rows_sample": sorted(all_affected_rows)[:50],
         "total_outlier_detections": total_outlier_detections,
         "column_results": column_results,
+        "categorical_affected_columns": categorical_affected_columns,
+        "categorical_results": categorical_results,
         "classification_note": (
             "Statistical outliers represent extreme values relative to each column's distribution; "
             "verify domain context before treating them as data entry errors."
@@ -263,13 +325,27 @@ def generate_deterministic_quality_report(
     if col_err:
         return {"error": col_err}
 
-    # Execute the existing deterministic tools once each (no duplicated algorithms).
+    # Run PII detection BEFORE anomaly checks so sensitive columns are excluded
+    # from categorical typo/pattern samples when redact_pii=True.
     overview = profiling.dataset_overview(df)
     dq = quality.assess_data_quality(df, columns=target_cols)
     duplicates = quality.detect_duplicates(df)
     temporal_report = temporal.check_temporal_consistency(df, columns=target_cols)
     pii_report = privacy.detect_pii(df, columns=target_cols, redact_examples=redact_pii)
-    anomaly_report = detect_anomalies_across_columns(df, columns=target_cols)
+
+    # Track PII-flagged columns so evidence from ANY tool can be masked consistently.
+    pii_type_by_column: dict[str, str] = {}
+    for pii_item in pii_report.get("findings") or []:
+        col_name = str(pii_item.get("column") or "")
+        if col_name and col_name not in pii_type_by_column:
+            pii_type_by_column[col_name] = str(pii_item.get("pii_type") or "generic")
+
+    anomaly_report = detect_anomalies_across_columns(
+        df,
+        columns=target_cols,
+        include_categorical=True,
+        exclude_categorical_columns=set(pii_type_by_column.keys()) if redact_pii else None,
+    )
     cleaning_report = cleaning.suggest_cleaning_actions(df, columns=target_cols)
     tools_executed = [
         "dataset_overview",
@@ -284,13 +360,6 @@ def generate_deterministic_quality_report(
     if len(df.columns) >= 2:
         relationships_report = support.detect_suspicious_relationships(df)
         tools_executed.append("detect_suspicious_relationships")
-
-    # Track PII-flagged columns so evidence from ANY tool can be masked consistently.
-    pii_type_by_column: dict[str, str] = {}
-    for pii_item in pii_report.get("findings") or []:
-        col_name = str(pii_item.get("column") or "")
-        if col_name and col_name not in pii_type_by_column:
-            pii_type_by_column[col_name] = str(pii_item.get("pii_type") or "generic")
 
     findings: list[dict[str, Any]] = []
     # Deduplicate overlapping issues reported by neighboring tools (e.g. mixed date formats).
@@ -621,6 +690,51 @@ def generate_deterministic_quality_report(
                 ),
                 source_tool="detect_anomalies_across_columns",
             )
+
+        # 5b. Categorical typo and structural pattern anomalies (Consistency dimension).
+        for cat_res in anomaly_report.get("categorical_results") or []:
+            if not cat_res.get("anomalies_detected"):
+                continue
+            col = str(cat_res["column"])
+            typos = cat_res.get("potential_typos") or []
+            pattern_count = int(cat_res.get("pattern_outliers_count", 0))
+            pattern_samples = cat_res.get("pattern_outliers_sample") or []
+
+            if typos:
+                evidence_vals = [str(t.get("value", "")) for t in typos[:5]]
+                affected_cnt = sum(int(t.get("count", 1)) for t in typos)
+                _add_finding(
+                    dimension="consistency",
+                    severity="medium",
+                    column=col,
+                    issue=f"Suspected categorical typos in '{col}'",
+                    affected_rows_count=affected_cnt,
+                    sample_row_indices=[],
+                    evidence=evidence_vals,
+                    explanation=str(cat_res.get("explanation") or ""),
+                    recommendation=(
+                        f"Verify rare label(s) in '{col}' against dominant categories "
+                        "and standardize any unintended typos."
+                    ),
+                    source_tool="detect_categorical_and_pattern_anomalies",
+                )
+            elif pattern_count > 0:
+                _add_finding(
+                    dimension="consistency",
+                    severity="medium",
+                    column=col,
+                    issue=f"Structural pattern anomalies in '{col}'",
+                    affected_rows_count=pattern_count,
+                    sample_row_indices=[
+                        int(p["row_index"]) for p in pattern_samples if "row_index" in p
+                    ],
+                    evidence=[str(p.get("value", "")) for p in pattern_samples[:5]],
+                    explanation=str(cat_res.get("explanation") or ""),
+                    recommendation=(
+                        f"Review values in '{col}' that deviate from the dominant format pattern."
+                    ),
+                    source_tool="detect_categorical_and_pattern_anomalies",
+                )
 
     # Sort findings deterministically: severity first, then dimension, then column name.
     findings.sort(

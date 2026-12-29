@@ -14,8 +14,8 @@ from typing import BinaryIO, Callable
 
 import pandas as pd
 
-# Supported file extensions; add ".xlsx" here once an Excel loader is implemented.
-SUPPORTED_EXTENSIONS: frozenset[str] = frozenset({".csv"})
+# Supported local dataset file extensions.
+SUPPORTED_EXTENSIONS: frozenset[str] = frozenset({".csv", ".xlsx"})
 
 
 class DatasetLoadError(ValueError):
@@ -105,10 +105,78 @@ def _load_csv_file(
         return load_csv_stream(handle, max_bytes=max_bytes, max_mb_label=max_file_mb)
 
 
+def _load_excel_file(
+    file_path: Path,
+    *,
+    max_bytes: int,
+    max_file_mb: float,
+) -> pd.DataFrame:
+    """Read the first sheet of an Excel (.xlsx) workbook read-only as raw strings."""
+    if file_path.stat().st_size == 0:
+        raise DatasetLoadError("Excel file is empty.")
+
+    # Lazy import so environments that only need CSV still work if openpyxl is absent.
+    try:
+        import openpyxl
+    except ImportError as error:
+        raise DatasetLoadError(
+            "openpyxl is required to read Excel (.xlsx) files. "
+            "Install with: pip install openpyxl"
+        ) from error
+
+    # Inspect only the header row first in read-only mode to catch duplicate headers
+    # before pandas auto-renames them (e.g. 'age' -> 'age.1').
+    wb = None
+    try:
+        wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+        if not wb.sheetnames:
+            raise DatasetLoadError("Excel workbook contains no sheets.")
+        sheet = wb[wb.sheetnames[0]]
+        first_row = next(sheet.iter_rows(min_row=1, max_row=1, values_only=True), None)
+    except DatasetLoadError:
+        raise
+    except Exception as error:
+        raise DatasetLoadError(f"Could not read Excel file: {error}") from error
+    finally:
+        if wb is not None:
+            wb.close()
+
+    if not first_row or all(cell is None or str(cell).strip() == "" for cell in first_row):
+        raise DatasetLoadError("Excel sheet is empty or has no header row.")
+
+    # Trim trailing empty cells beyond the last non-empty header column.
+    headers = [str(cell).strip() if cell is not None else "" for cell in first_row]
+    while headers and headers[-1] == "":
+        headers.pop()
+    if not headers:
+        raise DatasetLoadError("Dataset must contain columns.")
+    if len(set(headers)) != len(headers):
+        raise DatasetLoadError("Dataset contains duplicate column names.")
+
+    try:
+        df = pd.read_excel(
+            file_path,
+            sheet_name=0,
+            dtype=str,
+            keep_default_na=False,
+            engine="openpyxl",
+        )
+    except Exception as error:
+        raise DatasetLoadError(f"Could not parse Excel file: {error}") from error
+
+    if df.columns.empty:
+        raise DatasetLoadError("Dataset must contain columns.")
+
+    # Keep column names as plain strings and assign 1-based row numbers.
+    df.columns = [str(col) for col in df.columns]
+    df.index = pd.RangeIndex(start=1, stop=len(df) + 1)
+    return df
+
+
 # Registry mapping lowercase file suffixes to their loader functions.
-# Future formats (e.g. ".xlsx": _load_excel_file) can be plugged in here.
 _FILE_LOADERS: dict[str, Callable[..., pd.DataFrame]] = {
     ".csv": _load_csv_file,
+    ".xlsx": _load_excel_file,
 }
 
 
