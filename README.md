@@ -38,20 +38,25 @@ To prevent LLM hallucinations, every AI-generated finding passes through a **row
 
 ## Screenshots
 
+### Overview & Row-Level Verification Gate
+*DataVeric landing view highlighting the 3-phase pipeline from raw CSV ingestion to verified, FAIR-ready rows.*
+
+![DataVeric Overview & Verification Gate](docs/images/overview-hero.jpg)
+
 ### Autonomous Quality Assessment
-*3-phase assessment with dimension filtering, row-level verification badges, GDPR/maDMP conflict detection, and one-click jump to table inspection or AI chat.*
+*3-phase assessment with dimension filtering, row-level verification badges (`verified` / `rows_only`), `deterministic_tool` vs. `ai_semantic` tagging, and one-click jump to table inspection or AI chat.*
 
 ![Autonomous Quality Assessment](docs/images/assessment-dashboard.jpg)
-
-### Interactive AI Data Analyst Chat
-*Context-aware Q&A linked directly to findings, with non-destructive cleaning previews and actionable recommendations.*
-
-![Interactive AI Data Analyst Chat](docs/images/ai-chat.jpg)
 
 ### maDMP & Payload Schema Governance
 *LLM-assisted schema generation with interactive field constraints and live RDA maDMP JSON preview & export.*
 
 ![maDMP Payload Schema Governance](docs/images/madmp-schema.jpg)
+
+### Local MCP Server Setup (`dataveric-mcp`)
+*Interactive configuration generator for connecting Cursor, Claude Desktop, VS Code, or Antigravity with fail-closed directory allowlists and automatic PII masking.*
+
+![Local MCP Server Setup](docs/images/mcp-connect.jpg)
 
 ---
 
@@ -229,16 +234,16 @@ dataveric/
 
 ### Ground-Truth Evaluation Results
 
-Evaluated against 4 curated ground-truth datasets (including a clean negative control to test for LLM hallucinations) with the local `Qwen3-4B` model and the `verify_findings` gate enabled — achieving **1.00 precision (0 false positives)** across all runs:
+Evaluated against 4 curated ground-truth datasets (including a clean negative control to test for LLM hallucinations) with the local fine-tuned `raise-qwen3-4b-ft-v2` model and the `verify_findings` gate enabled (2026-12-11 run, matching [`benchmarks/REPORT.md`](benchmarks/REPORT.md)):
 
-| Dataset | Expected | Predicted | False Positives | Precision | Recall | F1 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `01_iris_semantic` | 3 | 3 | 0 | 1.00 | 1.00 | **1.00** |
-| `02_clinical_patients` | 3 | 2 | 0 | 1.00 | 0.67 | **0.80** |
-| `03_hr_privacy_dups` | 2 | 1 | 0 | 1.00 | 0.50 | **0.67** |
-| `04_clean_control` *(negative control)* | 0 | 0 | 0 | — | — | **Pass (0 FP)** |
+| Dataset | Expected | Predicted | TP | FP | Precision | Recall | F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `01_iris_semantic` | 3 | 3 | 2 | 1 | 0.67 | 0.67 | **0.67** |
+| `02_clinical_patients` | 3 | 4 | 3 | 1 | 0.75 | 1.00 | **0.86** |
+| `03_hr_privacy_dups` | 2 | 2 | 2 | 0 | 1.00 | 1.00 | **1.00** |
+| `04_clean_control` *(negative control)* | 0 | 0 | 0 | 0 | — | — | **Pass (0 FP)** |
 
-> Full metrics and execution timings are available in [`benchmarks/REPORT.md`](benchmarks/REPORT.md).
+> Full metrics and execution timings are available in [`benchmarks/REPORT.md`](benchmarks/REPORT.md). *(Note: an earlier 2026-12-03 `ft-v1` run achieved 1.00 precision / 0 FP with lower recall on `02_clinical_patients` [0.67] and `03_hr_privacy_dups` [0.50]; switching to `ft-v2` raised recall to 1.00 on both while keeping 0 false positives on the `04_clean_control` negative control.)*
 
 ### Running Tests & Benchmarks
 

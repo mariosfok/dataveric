@@ -1,4 +1,4 @@
-# RAISE AI Data Quality — Evaluation Benchmark Report
+# DataVeric — Evaluation Benchmark Report
 
 - **Generated:** 2026-12-11 20:42:17
 - **Target Backend:** `http://localhost:8080`
